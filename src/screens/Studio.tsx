@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { ArrowDownToLine, Bookmark, Headphones, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { all, del, put, setSettings, useAll, useSettings, type SavedAff } from '../lib/store.ts';
 import { AFF_STYLES, CATEGORIES, catOf, type CategoryId } from '../content/index.ts';
-import { makeSet, toSession, type Line } from '../lib/engine/affirm.ts';
+import { makeSet, recordingOf, toSession, type Line } from '../lib/engine/affirm.ts';
 import { aiAffirmations, aiReady } from '../lib/ai.ts';
+import { count } from '../lib/engine/notes.ts';
 import { download, recorded, whereIs } from '../lib/audio/voices.ts';
 import { cx, plural, uid } from '../lib/util.ts';
 import { go } from '../lib/nav.ts';
@@ -19,15 +20,18 @@ export default function Studio({ cat: c0 }: { cat?: string }) {
   const shown = filter === 'mix' ? saved : saved.filter((a) => a.cat === filter); const isSaved = (l: Line) => saved.some((a) => a.text === l.text);
   const keep = (l: Line) => { const old = saved.find((a) => a.text === l.text); if (old) del('affs', old.id); else put('affs', { id: uid(), text: l.text, cat: l.cat, style: l.style, createdAt: new Date().toISOString(), origin: l.id }); };
   const hear = (lines: { text: string; cat: CategoryId }[], name: string) => { const s = toSession(name, lines); put('sessions', s); if (whereIs(s) === 'text') toast('Some of these are your own words, so they need a voice first'); start(s); };
+  /** Recorded lines play straight away. Lines in your own words wait for a voice, unless they're all there is. */
+  const hearSet = () => { const ready = set.filter((l) => recordingOf(l.text)); const some = ready.length > 0 && ready.length < set.length; if (some) toast(`Reading the ${plural(ready.length, 'line')} that ${ready.length === 1 ? 'has' : 'have'} a voice`); hear(some ? ready : set, name); };
   const name = cat === 'mix' ? 'A mix for today' : `${catOf(cat).short} affirmations`;
   return <Screen back title="Affirmations" art={cat === 'mix' ? 'glowup' : cat} right={<Button kind="glass" small icon={Plus} onClick={() => setEdit({})}>Write</Button>}>
     <div className="gutter mt-1"><Segmented label="View" value={tab} set={setTab} items={[{ id: 'new', name: 'New set' }, { id: 'saved', name: saved.length ? `Saved (${saved.length})` : 'Saved' }]} /></div>
     {tab === 'new' ? <>
       <div className="mt-5"><Chips label="Category" items={[{ id: 'mix' as const, name: 'A mix' }, ...CATEGORIES.map((c) => ({ id: c.id, name: c.short }))]} value={cat} set={(c) => { setCat(c); fresh(c); }} /></div>
-      <div className="mt-2"><Chips label="Style" items={AFF_STYLES.map((x) => ({ id: x.id, name: x.name }))} value={style} set={(s) => { setStyle(s); if (s !== 'evidence') setSettings({ affStyle: s as any }); fresh(cat, s); }} /></div><p className="t-foot gutter mt-1.5 text-ink2">{AFF_STYLES.find((x) => x.id === style)?.about}</p>
+      <div className="mt-2"><Chips label="Style" items={AFF_STYLES.map((x) => ({ id: x.id, name: x.name }))} value={style} set={(s) => { setStyle(s); if (s !== 'evidence' && s !== 'you') setSettings({ affStyle: s as any }); fresh(cat, s); }} /></div><p className="t-foot gutter mt-1.5 text-ink2">{AFF_STYLES.find((x) => x.id === style)?.about}</p>
       {set.length ? <div key={n} className="gutter mt-5 grid gap-3">{set.map((l, i) => <article key={l.id} className="card rise flex items-start gap-3 py-4 pl-5 pr-2.5" style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}><p className="t-read min-w-0 flex-1 py-1">{l.text}</p><div className="flex shrink-0 flex-col"><button className={cx('round press', isSaved(l) ? 'text-tint' : 'text-ink3')} aria-pressed={isSaved(l)} aria-label={isSaved(l) ? 'Remove from saved' : 'Save'} onClick={() => keep(l)}><Bookmark size={21} fill={isSaved(l) ? 'currentColor' : 'none'} /></button><button className="round press -mt-1.5 text-ink3" aria-label="Edit this line" onClick={() => setEdit({ text: l.text, cat: l.cat, style: 'custom' })}><Pencil size={18} /></button></div></article>)}</div>
+        : style === 'you' ? <Empty title={count() ? 'Nothing here for this one yet' : 'Your notebook’s still empty'} text={`Tell ${st.companion} what you want your life, your person and your money to look like, and those answers turn into lines here.`} action="Answer a few questions" onAction={() => go('/notebook/ask')} />
         : <Empty title="No evidence yet, and that’s fine" text="This set is built only from things you’ve really done. Keep a habit for a few days, move a goal, or save a win, and it’ll fill up." action="Save a win" onAction={() => go('/wins')} />}
-      {set.length > 0 && <div className="gutter mt-6 grid grid-cols-2 gap-2.5"><Button icon={RefreshCw} kind="soft" onClick={() => fresh()}>New set</Button><Button icon={Headphones} onClick={() => hear(set, name)}>Hear them</Button></div>}
+      {set.length > 0 && <div className="gutter mt-6 grid grid-cols-2 gap-2.5"><Button icon={RefreshCw} kind="soft" onClick={() => fresh()}>New set</Button><Button icon={Headphones} onClick={hearSet}>Hear them</Button></div>}
       <List>{aiReady() && <Row title="Write new ones for me" detail="Uses your AI service, based on what you’re facing" onClick={() => setAsk(true)} />}<Row icon={ArrowDownToLine} title={cat === 'mix' ? 'Download all affirmations' : `Download ${catOf(cat).short.toLowerCase()} affirmations`} detail="Narrated, for offline listening" right={job && !job.error ? <span className="t-sub num text-ink2">{Math.round((job.done / job.total) * 100)}%</span> : <Button small kind="soft" onClick={async () => { const v = recorded().some((x) => x.id === st.voice) ? st.voice : 'af_heart'; if (await download(cat === 'mix' ? CATEGORIES.map((c) => `aff-${c.id}`) : [`aff-${cat}`], v, 'Affirmations')) toast('Ready offline'); }}>Get</Button>} /></List>
       <p className="t-foot gutter mt-4 px-9 text-center text-ink2">Chosen on this phone from lines written for ALTERA, leaning toward your goals and away from ones you’ve seen lately.</p>
     </> : saved.length ? <>

@@ -37,7 +37,7 @@ function dsp(job: MixJob | BedJob, move: Transferable[] = []): Promise<{ buf: Ar
 async function decode(bufs: ArrayBuffer[]): Promise<Int16Array[]> {
   const OC = window.OfflineAudioContext ?? (window as any).webkitOfflineAudioContext; const ctx: OfflineAudioContext = new OC(1, 1, RATE); const out: Int16Array[] = new Array(bufs.length); let i = 0;
   const one = (b: ArrayBuffer) => new Promise<AudioBuffer>((ok, no) => { const p = ctx.decodeAudioData(b.slice(0), ok, no); (p as any)?.catch?.(() => {}); });
-  await Promise.all([0, 1, 2, 3].map(async () => { while (i < bufs.length) { const k = i++; const a = await one(bufs[k]); const f = a.getChannelData(0); const o = new Int16Array(f.length); for (let j = 0; j < f.length; j++) o[j] = Math.max(-1, Math.min(1, f[j])) * 32767; out[k] = o; } }));
+  await Promise.all([0, 1, 2, 3].map(async () => { while (i < bufs.length) { const k = i++; if (!bufs[k].byteLength) { out[k] = new Int16Array(0); continue; } const a = await one(bufs[k]); const f = a.getChannelData(0); const o = new Int16Array(f.length); for (let j = 0; j < f.length; j++) o[j] = Math.max(-1, Math.min(1, f[j])) * 32767; out[k] = o; } }));
   return out;
 }
 
@@ -50,7 +50,7 @@ async function linesOf(s: Session) {
 async function buildSession(s: Session, my: number, ahead = false) {
   const lines = await linesOf(s); if (my !== token) return; if (!ahead) decoded = lines; const voice = lines.voice;
   const o = getSettings(); const cues: Cue[] = []; const clips: MixJob['clips'] = []; let t = Math.floor(RATE * 1.6); const last = s.segments.length - 1;
-  for (let r = 0; r < (s.repeatLines ?? 1); r++) s.segments.forEach((g, i) => { if (r && g.kind === 'intro') return; if (r < (s.repeatLines ?? 1) - 1 && g.kind === 'outro') return; const pcm = lines.pcm[i]; clips.push({ pcm, at: t }); cues.push({ t: t / RATE, end: (t + pcm.length) / RATE, seg: i }); t += pcm.length + Math.floor(RATE * (i === last ? 0 : g.gap * o.gap)); });
+  for (let r = 0; r < (s.repeatLines ?? 1); r++) s.segments.forEach((g, i) => { if (r && g.kind === 'intro') return; if (r < (s.repeatLines ?? 1) - 1 && g.kind === 'outro') return; const pcm = lines.pcm[i]; if (!pcm.length) return; clips.push({ pcm, at: t }); cues.push({ t: t / RATE, end: (t + pcm.length) / RATE, seg: i }); t += pcm.length + Math.floor(RATE * (i === last ? 0 : g.gap * o.gap)); });
   const frames = t + RATE * (s.length === 'sleep' ? 24 : o.ambience === 'none' ? 1 : 6);
   const r = await dsp({ kind: 'mix', clips, frames, rate: RATE, ambience: o.ambience, voiceGain: o.voiceGain * (s.soft ? 0.13 : 1), ambGain: o.ambGain }); return { ...r, cues, duration: frames / RATE, voice };
 }

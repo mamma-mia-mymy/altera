@@ -1,5 +1,5 @@
 import { getFile, putFile, delFile, all, put, del, patch, get, getSettings, type Session } from '../store.ts';
-import { GUIDED, SCENES, CATEGORIES } from '../../content/index.ts';
+import { AREAS, GUIDED, SCENES, CATEGORIES } from '../../content/index.ts';
 
 export interface Voice { id: string; name: string; about: string; recorded: boolean }
 export const VOICES: Voice[] = [
@@ -16,18 +16,20 @@ export const loadIndex = (v: string) => (indexes[v] ??= fetch(`${BASE}audio/${v}
 export const recorded = () => VOICES.filter((v) => v.recorded);
 /** New or personal text needs a generated voice. Recorded narrators can read it too, because they use the same voice model. */
 export const isGen = (pack: string) => pack.startsWith('gen-');
+/** Your notebook lines. They're a welcome extra: if one can't be reached, the session plays without it. */
+export const isYou = (pack: string) => pack.startsWith('you-');
 export const packsOf = (s: Session) => [...new Set(s.segments.map((x) => x.pack))];
 const key = (v: string, p: string) => (isGen(p) ? `g/${p}` : `a/${v}/${p}`);
 const row = (v: string, p: string) => `${v}/${p}`;
 export const hasPack = (v: string, p: string) => (isGen(p) ? !!get('downloads', `gen/${p}`) : !!get('downloads', row(v, p)));
 
 /** A narrator whose recording of this session is saved on the phone, trying the chosen one first. */
-export const savedVoice = (s: Session, want = s.voice ?? getSettings().voice) => [want, 'af_heart', 'bf_emma'].find((v) => packsOf(s).every((p) => hasPack(v, p)));
+export const savedVoice = (s: Session, want = s.voice ?? getSettings().voice) => [want, 'af_heart', 'bf_emma'].find((v) => packsOf(s).every((p) => isYou(p) || hasPack(v, p)));
 
 /** Narrator used for a session's recorded parts: the chosen one if recorded, otherwise Heart. Offline, whichever is saved. */
 export async function narratorFor(s: Session, want = s.voice ?? getSettings().voice) {
   if (!navigator.onLine) { const v = savedVoice(s, want); if (v) return v; }
-  for (const v of [want, 'af_heart', 'bf_emma']) { const i = await loadIndex(v); if (packsOf(s).every((p) => isGen(p) || i[p])) return v; }
+  for (const v of [want, 'af_heart', 'bf_emma']) { const i = await loadIndex(v); if (packsOf(s).every((p) => isGen(p) || isYou(p) || i[p])) return v; }
   return 'af_heart';
 }
 
@@ -49,14 +51,15 @@ async function fetchPack(v: string, p: string, signal?: AbortSignal, onBytes?: (
 export interface ClipAudio { buf: ArrayBuffer }
 /** Raw MP3 bytes for every line of a session, from the phone when saved, otherwise streamed. */
 export async function clipsFor(s: Session, voice: string): Promise<ArrayBuffer[]> {
-  const index = await loadIndex(voice); const packs: Record<string, { buf: ArrayBuffer; clips: Record<string, [number, number, number]> }> = {};
+  const index = await loadIndex(voice); const packs: Record<string, { buf: ArrayBuffer; clips: Record<string, [number, number, number]> } | null> = {};
   await Promise.all(packsOf(s).map(async (p) => {
     const saved = await getFile(key(voice, p));
     if (isGen(p)) { if (!saved) throw new Error('This one doesn’t have a voice yet. Open it and choose Create narration.'); packs[p] = { buf: saved.buf, clips: saved.meta.clips }; return; }
-    const clips = saved?.meta?.clips ?? index[p]?.clips; if (!clips) throw new Error('This recording isn’t available in that voice yet.');
+    const clips = saved?.meta?.clips ?? index[p]?.clips; if (isYou(p)) { packs[p] = clips ? await (saved ? Promise.resolve(saved.buf) : fetchPack(voice, p)).then((buf) => ({ buf, clips })).catch(() => null) : null; return; }
+    if (!clips) throw new Error('This recording isn’t available in that voice yet.');
     packs[p] = { buf: saved?.buf ?? (await fetchPack(voice, p)), clips };
   }));
-  return s.segments.map((g) => { const k = packs[g.pack]; const c = k.clips[g.clip]; if (!c) throw new Error('This session was made with an older library. Create a new version to hear it.'); return k.buf.slice(c[0], c[0] + c[1]); });
+  return s.segments.map((g) => { const k = packs[g.pack]; const c = k?.clips[g.clip]; if (isYou(g.pack) && !c) return new ArrayBuffer(0); if (!k || !c) throw new Error('This session was made with an older library. Create a new version to hear it.'); return k.buf.slice(c[0], c[0] + c[1]); });
 }
 
 /* ---------- downloads ---------- */
@@ -83,9 +86,9 @@ export async function download(packs: string[], voice: string, label: string): P
   } catch (e: any) { abort?.abort(); setJob(e?.name === 'AbortError' ? null : { total, done: 0, label, error: e?.name === 'QuotaExceededError' ? 'There isn’t enough free space on this phone.' : e?.message ?? 'The download stopped.' }); return false; }
 }
 export const clearJobError = () => setJob(null);
-export const packLabel = (p: string) => p === '_shared' ? 'Openings and closings' : p.startsWith('aff-') ? `${CATEGORIES.find((c) => c.id === p.slice(4))?.short} affirmations` : (SCENES.find((s) => s.id === p) ?? GUIDED.find((s) => s.id === p))?.title ?? 'Your narration';
+export const packLabel = (p: string) => p === '_shared' ? 'Openings and closings' : isYou(p) ? `Notebook lines, ${AREAS.find((a) => a.id === p.slice(4))?.name.toLowerCase()}` : p.startsWith('aff-') ? `${CATEGORIES.find((c) => c.id === p.slice(4))?.short} affirmations` : (SCENES.find((s) => s.id === p) ?? GUIDED.find((s) => s.id === p))?.title ?? 'Your narration';
 export async function removePack(id: string) { const [v, ...r] = id.split('/'); await delFile(v === 'gen' ? `g/${r[0]}` : `a/${id}`); await del('downloads', id); }
-export async function removeSessionAudio(s: Session) { const keep = new Set(all('sessions').filter((x) => x.kept && x.id !== s.id).flatMap(packsOf)); for (const d of all('downloads')) { const p = d.id.slice(d.id.indexOf('/') + 1); if (packsOf(s).includes(p) && p !== '_shared' && !keep.has(p)) await removePack(d.id); } }
+export async function removeSessionAudio(s: Session) { const keep = new Set(all('sessions').filter((x) => x.kept && x.id !== s.id).flatMap(packsOf)); for (const d of all('downloads')) { const p = d.id.slice(d.id.indexOf('/') + 1); if (packsOf(s).includes(p) && p !== '_shared' && !isYou(p) && !keep.has(p)) await removePack(d.id); } }
 export async function removeAllAudio() { for (const d of all('downloads')) await removePack(d.id); for (const s of all('sessions')) if (s.generated) patch('sessions', s.id, { generated: undefined }); }
 
 /* ---------- making a new voice track ---------- */
@@ -120,5 +123,7 @@ export async function narrate(s: Session, voice: string, how: 'device' | 'cloud'
 /* ---------- a short hello from each narrator ---------- */
 let sampler: HTMLAudioElement | null = null;
 export function playSample(v: string, done: () => void) { sampler?.pause(); sampler = new Audio(`${BASE}audio/samples/${v}.mp3`); sampler.onended = sampler.onerror = done; sampler.play().catch(done); return () => sampler?.pause(); }
-/** Keeps the day's two sessions on the phone, if that's switched on. */
-export async function keepReady(ids: string[]) { if (!getSettings().autoDownload || !navigator.onLine || job) return; const ss = ids.map((i) => get('sessions', i)).filter((x): x is Session => !!x); if (!ss.length || ss.every((s) => whereIs(s) === 'phone')) return; await download(ss.flatMap(packsOf), await narratorFor(ss[0]), 'Today’s sessions'); if (jobStore.get()?.error) setJob(null); }
+/** Keeps the day's two sessions on the phone, if that's switched on. If they change during a download, it checks once more afterwards. */
+let readying = false, next: string[] | null = null;
+export async function keepReady(ids: string[]) { if (readying) { next = ids; return; } readying = true; try { await getReady(ids); } finally { readying = false; const n = next; next = null; if (n) keepReady(n); } }
+async function getReady(ids: string[]) { if (!getSettings().autoDownload || !navigator.onLine || job) return; const ss = ids.map((i) => get('sessions', i)).filter((x): x is Session => !!x); if (!ss.length) return; const v = await narratorFor(ss[0]); const packs = ss.flatMap(packsOf); if (packs.every((p) => hasPack(v, p))) return; await download(packs, v, 'Today’s sessions'); if (jobStore.get()?.error) setJob(null); }

@@ -1,12 +1,12 @@
 # love
-c Your partner makes loving you look so effortless. You never have to beg for consistency.
-c He talks about you like you're the best decision he ever made, and his friends are honestly a little tired of hearing it.
-c People can tell how safe you feel with him, because you laugh with your whole face now.
-c You're so easy to love well, and he's told you that more than once.
-c Your standards didn't scare the right person away. They helped him find the door.
-c Everyone who sees you two together says the same thing. It just looks calm.
-c The way you love people is rare, and you finally share a life with somebody who treats it that way.
-c He still saves your voice notes. You found out by accident.
+c/hs Your partner makes loving you look so effortless. You never have to beg for consistency.
+c/ht He talks about you like you're the best decision he ever made, and his friends are honestly a little tired of hearing it.
+c/hs People can tell how safe you feel with him, because you laugh with your whole face now.
+c/hs You're so easy to love well, and he's told you that more than once.
+c/mb Your standards didn't scare the right person away. They helped him find the door.
+c/hs Everyone who sees you two together says the same thing. It just looks calm.
+c/hs The way you love people is rare, and you finally share a life with somebody who treats it that way.
+c/ht He still saves your voice notes. You found out by accident.
 s You don't read between the lines anymore, because he says what he means.
 s Your phone lights up with his name, and your stomach stays perfectly calm.
 s When something's wrong, you two talk about it the same night, and you sleep fine after.
@@ -22,14 +22,14 @@ q I like who I am when I'm loved well.
 q Confusing is a no. Consistent is a yes.
 
 # money
-c Your financial decisions have become so much smarter, and you can actually see the difference in your savings.
-c You've become the friend people ask about money, and your answers are really good.
-c You pay for things so calmly now. It's honestly attractive.
-c The way you follow through on your budget without making it a punishment is impressive.
-c You named your price last month without flinching, and they said yes.
-c You've made generosity look easy, because you plan for it.
-c You spot a bad deal from across the room these days.
-c People assume you've always been good with money. You let them think that.
+c/ms Your financial decisions have become so much smarter, and you can actually see the difference in your savings.
+c/mb You've become the friend people ask about money, and your answers are really good.
+c/et You pay for things so calmly now. It's honestly attractive.
+c/es The way you follow through on your budget without making it a punishment is impressive.
+c/eb You named your price last month without flinching, and they said yes.
+c/hs You've made generosity look easy, because you plan for it.
+c/mt You spot a bad deal from across the room these days.
+c/mt People assume you've always been good with money. You let them think that.
 s Your savings grow in the background while you live your life.
 s You open your banking app the way other people check the weather.
 s Your income comes from more than one place, and you understand every one of them.
@@ -45,14 +45,14 @@ q Earn well. Keep some. Enjoy some. Grow the rest.
 q My work has a price, and I say it clearly.
 
 # career
-c People relax when they find out you're the one handling it.
-c You explain hard things so simply that people think they understood them all along.
-c Your name comes up in rooms you haven't even walked into yet.
-c You're the person who makes the whole team a bit better just by being on it.
-c Your work has a signature now. People can tell it's yours before they see the name.
-c You ask the question that everybody else was too shy to ask, and it always saves an hour.
-c The way you take feedback is so grown. You use it, and you don't wear it.
-c Opportunities keep finding you because you let people see what you can do.
+c/eb People relax when they find out you're the one handling it.
+c/ms You explain hard things so simply that people think they understood them all along.
+c/eb Your name comes up in rooms you haven't even walked into yet.
+c/hs You're the person who makes the whole team a bit better just by being on it.
+c/eb Your work has a signature now. People can tell it's yours before they see the name.
+c/mb You ask the question that everybody else was too shy to ask, and it always saves an hour.
+c/es The way you take feedback is so grown. You use it, and you don't wear it.
+c/es Opportunities keep finding you because you let people see what you can do.
 s You speak early in meetings now, and the conversation bends toward what you said.
 s You finish what you start, and that alone puts you ahead of almost everyone.
 s You apply to the ones that feel slightly too big, and some of them say yes.
@@ -68,14 +68,14 @@ q Good work, sent on time, with my name on it.
 q I don't shrink to make the room comfortable.
 
 # business
-c Customers come back to you because you treat them like people, and they can feel it.
-c You built something from nothing but an idea and a stubborn streak, and it's working.
-c Your brand feels like you, and that's exactly why people trust it.
-c You handle problems so quickly that customers end up liking you more afterwards.
-c You're very good at the boring parts, and that's what most people never see.
-c People recommend you to their sisters. That's the highest compliment there is.
-c You make the ugly first version while everyone else is still choosing a font.
-c You know your numbers, and it makes you quietly powerful.
+c/hs Customers come back to you because you treat them like people, and they can feel it.
+c/et You built something from nothing but an idea and a stubborn streak, and it's working.
+c/hs Your brand feels like you, and that's exactly why people trust it.
+c/es You handle problems so quickly that customers end up liking you more afterwards.
+c/et You're very good at the boring parts, and that's what most people never see.
+c/hb People recommend you to their sisters. That's the highest compliment there is.
+c/et You make the ugly first version while everyone else is still choosing a font.
+c/mb You know your numbers, and it makes you quietly powerful.
 s Orders come in while you're asleep, and your system knows what to do with them.
 s You stopped chasing everyone, and the right clients started arriving already convinced.
 s You pay yourself first, and the business respects you for it.
@@ -91,14 +91,14 @@ q I build things that help, and I charge for them.
 q Small, real and finished beats perfect and imaginary.
 
 # glowup
-c Your style has become so recognizable that people immediately associate certain outfits with you.
-c You look rested in a way that no filter can do.
-c People keep asking what you changed, and they never guess that it's how you look at yourself.
-c You've got this polished ease about you, like you got ready without panicking.
-c Your whole face changes when you're excited, and it's the best thing about it.
-c You take such good care of your things, and it shows in every outfit.
-c You walk like somebody who likes where they're going.
-c Your scent enters a room and people smile before they've even turned around.
+c/lb Your style has become so recognizable that people immediately associate certain outfits with you.
+c/ls You look rested in a way that no filter can do.
+c/ls People keep asking what you changed, and they never guess that it's how you look at yourself.
+c/lt You've got this polished ease about you, like you got ready without panicking.
+c/ls Your whole face changes when you're excited, and it's the best thing about it.
+c/es You take such good care of your things, and it shows in every outfit.
+c/lb You walk like somebody who likes where they're going.
+c/ls Your scent enters a room and people smile before they've even turned around.
 s You catch your reflection by accident and think, oh, nice.
 s Getting dressed takes you six minutes, because everything in your closet is a yes.
 s You post the photo and then forget that you posted it.
@@ -114,14 +114,14 @@ q Less fixing. More enjoying.
 q This face, this body, this day. On my side.
 
 # health
-c You've got so much steady energy lately, and everybody around you can feel it.
-c You rest without apologizing for it, and it's made you so much kinder.
-c The way you've kept your small habits going is honestly impressive.
-c You notice what your body's telling you now, and you actually listen to it.
-c You make taking care of yourself look like a normal thing that normal people do.
-c You're so much calmer under pressure than you used to be.
-c You asked for help when you needed it, and that took real strength.
-c You cook for yourself like you're somebody worth cooking for.
+c/es You've got so much steady energy lately, and everybody around you can feel it.
+c/hs You rest without apologizing for it, and it's made you so much kinder.
+c/es The way you've kept your small habits going is honestly impressive.
+c/ms You notice what your body's telling you now, and you actually listen to it.
+c/et You make taking care of yourself look like a normal thing that normal people do.
+c/eb You're so much calmer under pressure than you used to be.
+c/hs You asked for help when you needed it, and that took real strength.
+c/hs You cook for yourself like you're somebody worth cooking for.
 s You wake up before the alarm, and it isn't horrible.
 s You move your body because it feels good to be in it.
 s Your evenings wind down on purpose now, and your sleep has noticed.
@@ -137,14 +137,14 @@ q My body is a teammate, not a project.
 q Small and daily beats big and never.
 
 # travel
-c You've become so good at being somewhere new. You get curious instead of nervous.
-c People love traveling with you, because you stay calm when the plan falls apart.
-c You save for your trips so steadily that they feel like gifts from yourself.
-c You come home with the best stories, because you talk to people.
-c Your passport's starting to look like it belongs to somebody interesting.
-c You find the good food in every city within about an hour. It's a talent.
-c You pack so well now. One bag, and nothing missing.
-c You make even a day trip feel like an adventure.
+c/ms You've become so good at being somewhere new. You get curious instead of nervous.
+c/hs People love traveling with you, because you stay calm when the plan falls apart.
+c/es You save for your trips so steadily that they feel like gifts from yourself.
+c/hs You come home with the best stories, because you talk to people.
+c/mt Your passport's starting to look like it belongs to somebody interesting.
+c/mt You find the good food in every city within about an hour. It's a talent.
+c/et You pack so well now. One bag, and nothing missing.
+c/hs You make even a day trip feel like an adventure.
 s There's always a next trip, and there's always a fund with its name on it.
 s You press the booking button without that old fear in your throat.
 s You eat alone in a beautiful place, and you enjoy the company.
@@ -160,14 +160,14 @@ q Someday has a date on it now.
 q Curious first. Scared second. Going anyway.
 
 # friends
-c People genuinely enjoy having you around, because conversations with you never feel forced.
-c Your friends always seem to find a reason to include you in their plans.
-c You remember the small things about people, and they never forget that you did.
-c You're the one they call first with good news, because you know how to be happy for somebody.
-c You make new people feel like they've known you for ages.
-c Your friends defend your name in rooms that you're not in.
-c You tell the truth so kindly that people thank you for it.
-c A night out isn't really a night out until you've arrived.
+c/hs People genuinely enjoy having you around, because conversations with you never feel forced.
+c/hs Your friends always seem to find a reason to include you in their plans.
+c/hs You remember the small things about people, and they never forget that you did.
+c/hs You're the one they call first with good news, because you know how to be happy for somebody.
+c/hs You make new people feel like they've known you for ages.
+c/hb Your friends defend your name in rooms that you're not in.
+c/hs You tell the truth so kindly that people thank you for it.
+c/ht A night out isn't really a night out until you've arrived.
 s You walk into the party, and somebody shouts your name across the room.
 s You don't keep score, and you don't need to, because it comes back anyway.
 s You've got people who can tell how you are from your punctuation.
@@ -183,14 +183,14 @@ q My people find me, and I let them.
 q I'm easy to talk to, and I like listening.
 
 # family
-c You've become the calm one in the room, and your whole family leans on it a little.
-c The way you've learned to set limits with love is changing things for everyone.
-c Your home feels like an exhale. Everybody who visits says so.
-c You make your parents proud in ways they don't always know how to say.
-c You remember everyone's birthdays, and you make each one feel like an event.
-c You've built a home where nobody has to raise their voice.
-c You're patient with them in a way that you had to teach yourself.
-c The little ones run to you first.
+c/hs You've become the calm one in the room, and your whole family leans on it a little.
+c/eb The way you've learned to set limits with love is changing things for everyone.
+c/hs Your home feels like an exhale. Everybody who visits says so.
+c/hs You make your parents proud in ways they don't always know how to say.
+c/hs You remember everyone's birthdays, and you make each one feel like an event.
+c/hb You've built a home where nobody has to raise their voice.
+c/es You're patient with them in a way that you had to teach yourself.
+c/ht The little ones run to you first.
 s You call home because you want to, and the calls are getting longer.
 s You can love them and disagree with them in the same conversation.
 s You lock your own front door at night and feel completely settled.
@@ -206,14 +206,14 @@ q Love them. Keep the boundary. Pass the rice.
 q Home is something I know how to make.
 
 # confidence
-c You've got a way of walking into a room like you've already decided to enjoy yourself.
-c You say what you mean now, and people trust you so much more because of it.
-c Your opinion carries weight, because you don't hand it out to please anybody.
-c You're so much braver than you give yourself credit for. Look at your year.
-c You can be the quietest person at the table and still be the most certain.
-c You let people be wrong about you, and you go and have your lunch.
-c People feel more like themselves around you, because you're so at home in yourself.
-c You handled that so well. The old you would've been up all night.
+c/lt You've got a way of walking into a room like you've already decided to enjoy yourself.
+c/mb You say what you mean now, and people trust you so much more because of it.
+c/mb Your opinion carries weight, because you don't hand it out to please anybody.
+c/eb You're so much braver than you give yourself credit for. Look at your year.
+c/mb You can be the quietest person at the table and still be the most certain.
+c/mt You let people be wrong about you, and you go and have your lunch.
+c/hs People feel more like themselves around you, because you're so at home in yourself.
+c/et You handled that so well. The old you would've been up all night.
 s You ask for what you want in one sentence, and then you stop talking.
 s You say no kindly, and your evening stays yours.
 s Somebody doesn't like you, and your day goes on exactly as planned.
@@ -229,14 +229,14 @@ q I take up the space I take up.
 q I don't need the vote. I've decided.
 
 # lifestyle
-c Your taste has gotten so good. Everything around you looks chosen.
-c You make an ordinary Tuesday feel expensive.
-c Your space is so calming that people never want to leave it.
-c You use the good glasses on a weekday, and it says everything about you.
-c You know the difference between what's costly and what's beautiful.
-c You host people so warmly that they talk about it for weeks.
-c You've got an eye for the small detail that makes the whole thing work.
-c You do things slowly and properly, and it looks like luxury.
+c/ls Your taste has gotten so good. Everything around you looks chosen.
+c/lb You make an ordinary Tuesday feel expensive.
+c/hs Your space is so calming that people never want to leave it.
+c/lt You use the good glasses on a weekday, and it says everything about you.
+c/mb You know the difference between what's costly and what's beautiful.
+c/hs You host people so warmly that they talk about it for weeks.
+c/ms You've got an eye for the small detail that makes the whole thing work.
+c/es You do things slowly and properly, and it looks like luxury.
 s There are fresh flowers on your table, and you bought them for yourself.
 s Your mornings have room in them. Nobody's chasing you.
 s You own less than you used to, and you like all of it.
@@ -252,14 +252,14 @@ q I use the good glasses today.
 q Chosen, not cluttered.
 
 # academic
-c Your mind is so quick when you let it play.
-c You ask the kind of questions that make teachers sit up.
-c You explain things better than the textbook does, and your classmates know it.
-c You study smarter now, and you've got so much more life left over.
-c The way you keep going back to the hard chapter is the whole reason you'll get it.
-c You're interesting to talk to, because you're interested in everything.
-c You handle a bad grade like information. That's rare.
-c You remember so much more than you think you do.
+c/ms Your mind is so quick when you let it play.
+c/mb You ask the kind of questions that make teachers sit up.
+c/mt You explain things better than the textbook does, and your classmates know it.
+c/es You study smarter now, and you've got so much more life left over.
+c/es The way you keep going back to the hard chapter is the whole reason you'll get it.
+c/ms You're interesting to talk to, because you're interested in everything.
+c/mb You handle a bad grade like information. That's rare.
+c/ms You remember so much more than you think you do.
 s You close the book, you test yourself, and most of it is right there.
 s You start the paper early, and the last night before it's due is a normal night.
 s You walk into the exam rested, and the first question's an old friend.
@@ -275,14 +275,14 @@ q I can learn this. I've learned everything else.
 q Curious beats clever.
 
 # spirit
-c You've got a stillness about you lately that people want to sit next to.
-c You've forgiven things that people don't even know about, and it's made you so light.
-c You notice beauty so quickly. It's like you've got an extra sense for it.
-c You respond now, where you used to react. Everybody feels the difference.
-c Your presence is calming. You don't even have to say anything.
-c You trust your own timing, and it makes everyone around you less anxious.
-c You pray, or you pause, or you breathe, and you always come back softer.
-c You've made peace with not knowing, and it suits you.
+c/hs You've got a stillness about you lately that people want to sit next to.
+c/hs You've forgiven things that people don't even know about, and it's made you so light.
+c/ms You notice beauty so quickly. It's like you've got an extra sense for it.
+c/mb You respond now, where you used to react. Everybody feels the difference.
+c/hs Your presence is calming. You don't even have to say anything.
+c/ms You trust your own timing, and it makes everyone around you less anxious.
+c/hs You pray, or you pause, or you breathe, and you always come back softer.
+c/ms You've made peace with not knowing, and it suits you.
 s You sit quietly for ten minutes, and the whole day gets to stand on it.
 s You let the thought walk through the room and out of the other door.
 s You control what's yours, and you put the rest down gently.
@@ -298,14 +298,14 @@ q Mine to do. Not mine to carry.
 q I can be at peace before it's finished.
 
 # freedom
-c You run your days so well that people think you've got more hours than they do.
-c You make your own decisions, and you stand by them, and it's so good to watch.
-c You built yourself options, and now nobody can corner you.
-c You're independent without being closed off. That's a hard balance, and you've got it.
-c You take responsibility so naturally now. It's what makes you free.
-c You stopped asking for permission so quietly that nobody noticed until you'd already gone.
-c You know what enough costs, and it makes you impossible to rush.
-c You ask for advice, and then you think for yourself. People respect that.
+c/et You run your days so well that people think you've got more hours than they do.
+c/mb You make your own decisions, and you stand by them, and it's so good to watch.
+c/eb You built yourself options, and now nobody can corner you.
+c/hs You're independent without being closed off. That's a hard balance, and you've got it.
+c/eb You take responsibility so naturally now. It's what makes you free.
+c/mt You stopped asking for permission so quietly that nobody noticed until you'd already gone.
+c/mb You know what enough costs, and it makes you impossible to rush.
+c/mb You ask for advice, and then you think for yourself. People respect that.
 s Your Monday looks the way you drew it.
 s You have your own keys, your own account and your own opinion.
 s You can leave any room that's bad for you, and you know it.
@@ -321,14 +321,14 @@ q I can choose, and I can choose again.
 q I stay because I like it here.
 
 # dreamlife
-c You're living things that you once wrote down in the future tense.
-c You didn't get lucky all at once. You kept turning up, and it added up.
-c People say your life looks peaceful, and for once it's true on the inside as well.
-c You became the person that you kept describing, and you did it on ordinary days.
-c You make people believe that their own lives could change, just by living yours.
-c You never turned into somebody else. You turned into more of yourself.
-c You finish the year with proof in your hands.
-c You still get excited about your own life, and it's contagious.
+c/es You're living things that you once wrote down in the future tense.
+c/eb You didn't get lucky all at once. You kept turning up, and it added up.
+c/hs People say your life looks peaceful, and for once it's true on the inside as well.
+c/es You became the person that you kept describing, and you did it on ordinary days.
+c/hs You make people believe that their own lives could change, just by living yours.
+c/hb You never turned into somebody else. You turned into more of yourself.
+c/eb You finish the year with proof in your hands.
+c/ht You still get excited about your own life, and it's contagious.
 s You wake up and your first thought is, oh good, it's today.
 s Your calendar's full of things that you actually said yes to.
 s Your habits and your dreams are finally on speaking terms.

@@ -5,11 +5,12 @@ import { addDays, dayKey, dayOf, daysBetween, fromKey, hash, rng, shuffle } from
 import { compose } from './scenario.ts';
 import { makeSet } from './affirm.ts';
 import { dailyMessage } from './companion.ts';
+import { allowed, journalQuestion } from './notes.ts';
 
 /** Least recently used item, with the date breaking ties so a day always rebuilds the same way. */
 function fresh(key: string, list: string[], seed: string, usage: Record<string, string>) {
   let best = 0, bv = -1;
-  list.forEach((_, i) => { const at = usage[`${key}:${i}`]; const v = (at ? Math.min(200, daysBetween(at, seed)) : 300) * 1000 + (hash(seed + key + i) % 1000); if (v > bv) { bv = v; best = i; } });
+  const ok = list.some(allowed); list.forEach((t, i) => { if (ok && !allowed(t)) return; const at = usage[`${key}:${i}`]; const v = (at ? Math.min(200, daysBetween(at, seed)) : 300) * 1000 + (hash(seed + key + i) % 1000); if (v > bv) { bv = v; best = i; } });
   usage[`${key}:${best}`] = seed; return list[best];
 }
 
@@ -25,12 +26,26 @@ function goalActions(focus: Focus, seed: string) {
   return open.slice(0, 2).map(({ id, text, goal }) => ({ id, text, goal }));
 }
 
+/** The day's spoken-to-you lines. Rebuilt when your notes change. */
+export const dayAffs = (date: string, focus: Focus, remember = true) => makeSet({ cat: focus.cat, style: getSettings().affStyle, count: 8, seed: date + focus.id, remember }).map(({ id, text, cat }) => ({ id, text, cat }));
+/** Every other day, the journal question is about something you told Posy. */
+function question(date: string, focus: Focus, usage: Record<string, string>) {
+  const mine = hash(date) % 2 === 0 ? journalQuestion(date, focus.cat) : null; if (!mine) return fresh(`qu-${focus.id}`, focus.questions, date, usage);
+  usage[mine.use] = date; return mine.text;
+}
+/** New wording for a day that touches something you've just put off limits, or quotes a note that's gone. */
+export function freshTexts(plan: DayPlan, focus: Focus, drop: { message?: boolean; question?: boolean } = {}): Partial<DayPlan> {
+  const usage = { ...getSettings().usage }; const s = plan.id; const keep = (k: 'identity' | 'shift' | 'challenge' | 'question' | 'habit', key: string, list: string[]) => (allowed(plan[k]) && !(k === 'question' && drop.question) ? plan[k] : fresh(`${key}-${focus.id}`, list, s, usage));
+  const next = { identity: keep('identity', 'id', focus.identity), shift: keep('shift', 'sh', focus.shift), challenge: keep('challenge', 'ch', focus.challenges), question: keep('question', 'qu', focus.questions), habit: keep('habit', 'ha', focus.habits) };
+  setSettings({ usage }); return { ...next, message: allowed(plan.message) && !drop.message ? plan.message : dailyMessage({ ...plan, ...next }, focus) };
+}
+
 export function buildDay(date = dayKey(), force?: string): DayPlan {
   const old = get('days', date);
   if (old && !force) return old;
   const focus = force ? focusOf(force) : focusFor(date); const s = getSettings(); const seed = date;
   const usage = { ...s.usage };
-  const identity = fresh(`id-${focus.id}`, focus.identity, seed, usage), shift = fresh(`sh-${focus.id}`, focus.shift, seed, usage), challenge = fresh(`ch-${focus.id}`, focus.challenges, seed, usage), question = fresh(`qu-${focus.id}`, focus.questions, seed, usage), habit = fresh(`ha-${focus.id}`, focus.habits, seed, usage);
+  const identity = fresh(`id-${focus.id}`, focus.identity, seed, usage), shift = fresh(`sh-${focus.id}`, focus.shift, seed, usage), challenge = fresh(`ch-${focus.id}`, focus.challenges, seed, usage), ask = question(date, focus, usage), habit = fresh(`ha-${focus.id}`, focus.habits, seed, usage);
   const actions: DayPlan['actions'] = goalActions(focus, seed);
   while (actions.length < 3) { const t = fresh(`ac-${focus.id}`, focus.actions, seed, usage); if (!actions.some((a) => a.text === t)) actions.push({ id: `${date}-${actions.length}`, text: t }); }
   setSettings({ usage });
@@ -38,8 +53,8 @@ export function buildDay(date = dayKey(), force?: string): DayPlan {
   put('sessions', morning);
   const evening = compose({ cat: focus.evening, length: 'medium', mood: 'relaxing', intensity: 'deep', part: 'evening', seed: seed + focus.id + 'pm', id: `eve-${date}` });
   put('sessions', evening);
-  const affs = makeSet({ cat: focus.cat, style: s.affStyle, count: 8, seed: seed + focus.id }).map(({ id, text, cat }) => ({ id, text, cat }));
-  const plan: DayPlan = { id: date, focus: focus.id, identity, shift, challenge, question, habit, actions, affs, sessionId: morning.id, eveningId: evening.id, message: '', routine: old?.routine ?? {} };
+  const affs = dayAffs(date, focus);
+  const plan: DayPlan = { id: date, focus: focus.id, identity, shift, challenge, question: ask, habit, actions, affs, sessionId: morning.id, eveningId: evening.id, message: '', routine: old?.routine ?? {} };
   plan.message = dailyMessage(plan, focus);
   put('days', plan); tidy(); return plan;
 }

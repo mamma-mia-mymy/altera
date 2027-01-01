@@ -50,7 +50,20 @@ After that, every push to `main` publishes a new version. Phones pick it up the 
 | All screens, goals, habits, journal, vision board | Narrated sessions and affirmations | Sessions marked Online, which stream |
 | New library sessions and affirmations as text | Giving your own text a voice, after a 92 MB download | AI-written scenes, lines and chat |
 | Chart, transits and moon phases | | App updates |
-| Soundscapes and simple companion replies | | |
+| Soundscapes, Posy's Notebook and simple companion replies | | |
+
+## Posy's Notebook
+
+Posy asks five questions to begin with, then at most one a day: the dream life, the person you want beside you, money, compliments, hard days, and what should never come up. Every answer is a note you can change or remove.
+
+- **Tapped answers** have a passage recorded in both narrators' voices, and sessions include the ones that are yours.
+- **Your own words** can't be recorded ahead of time, so they appear in writing: affirmations, journal questions and Posy's messages.
+- **Compliments** follow the kind and tone you like, and skip the ones that feel fake.
+- **Off limits** topics are kept out of everything the app chooses for you.
+
+Notes stay on the phone and in the backups you make. They aren't part of this repository, and they're never sent to the optional AI service. Posy learns only from these questions, not from free chat.
+
+The questions, answers and recorded lines are in `src/content/notebook.ts`. After changing a line, record it again with `scripts/render-voice.mjs --only you-`.
 
 ## Optional AI
 
@@ -76,7 +89,7 @@ npm run dev
 
 | Where | What's there |
 |---|---|
-| `src/content/` | Scenes, affirmations, guided practices, methods and daily themes, in plain text |
+| `src/content/` | Scenes, affirmations, notebook questions, guided practices, methods and daily themes, in plain text |
 | `src/lib/engine/` | Builds sessions, days, affirmation sets and companion replies, and avoids repeats |
 | `src/lib/audio/` | Player, mixer, soundscapes, downloads and the on-device narrator |
 | `src/lib/astro.ts` | Chart, transits and sky events |
