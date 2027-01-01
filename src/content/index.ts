@@ -3,7 +3,9 @@ import affRaw from './affirmations.md?raw';
 import guidedRaw from './guided.md?raw';
 import sharedRaw from './scenes/_shared.md?raw';
 export type { CategoryId, Mood, Scene, AffLine, AffStyle } from './parse.ts';
+import { AREAS as AREAS_RAW, QUESTIONS as QUESTIONS_RAW, type Question } from './notebook.ts';
 export { clipId } from './parse.ts';
+export { FAKE, LIMITS, ORDER, STARTERS, type Area, type Choice, type Question } from './notebook.ts';
 
 export interface Category { id: CategoryId; name: string; short: string; line: string; ambience: string; near: CategoryId[] }
 /** `art/<id>.webp` is the cover for each category. */
@@ -36,18 +38,24 @@ export const sceneOf = (id: string) => SCENES.find((s) => s.id === id);
 export const SHARED = Object.fromEntries(Object.entries(parseShared(sharedRaw)).map(([k, v]) => [k, v.map(curl)]));
 export const AFFIRMATIONS: AffLine[] = parseAffirmations(affRaw).map((a) => ({ ...a, text: curl(a.text) }));
 
+const curlAll = <T,>(x: T): T => (typeof x === 'string' ? curl(x) : Array.isArray(x) ? x.map(curlAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, curlAll(v)])) : x) as T;
+export const AREAS = curlAll(AREAS_RAW);
+export const QUESTIONS: Question[] = curlAll(QUESTIONS_RAW);
+export const questionOf = (id: string) => QUESTIONS.find((q) => q.id === id);
+
 export const MOODS: { id: Mood; name: string }[] = [
   { id: 'relaxing', name: 'Relaxing' }, { id: 'romantic', name: 'Romantic' }, { id: 'exciting', name: 'Exciting' }, { id: 'luxurious', name: 'Luxurious' }, { id: 'confidence', name: 'Confidence' },
 ];
 export const LENGTHS = [
   { id: 'short', name: 'Short', about: 'About 3 minutes' }, { id: 'medium', name: 'Medium', about: 'About 6 minutes' }, { id: 'long', name: 'Long', about: 'About 10 minutes' }, { id: 'sleep', name: 'Sleep', about: 'About 20 minutes' },
 ];
-export const AFF_STYLES: { id: AffStyle | 'evidence'; name: string; about: string }[] = [
+export const AFF_STYLES: { id: AffStyle | 'evidence' | 'you'; name: string; about: string }[] = [
   { id: 'compliment', name: 'Compliments', about: 'What a close friend would say about you' },
   { id: 'second', name: 'Second person', about: 'Your life, described back to you' },
   { id: 'inner', name: 'Inner conversation', about: 'The doubt, and how you answer it now' },
   { id: 'future', name: 'Future self', about: 'A moment you’re already living' },
   { id: 'evidence', name: 'Evidence', about: 'Built from your real habits, goals and wins' },
+  { id: 'you', name: 'From your notes', about: 'What you told Posy, said back to you' },
   { id: 'short', name: 'Short to say aloud', about: 'One breath each, good for the mirror' },
 ];
 export const GOAL_CATS = ['Love', 'Money', 'Career', 'Business', 'Appearance', 'Health', 'Fitness', 'Education', 'Travel', 'Friendships', 'Family', 'Lifestyle', 'Spirituality', 'Personal development'];

@@ -36,7 +36,8 @@ export function parseShared(raw: string): Record<string, string[]> {
 }
 
 export type AffStyle = 'compliment' | 'second' | 'inner' | 'future' | 'short';
-export interface AffLine { id: string; cat: CategoryId; style: AffStyle; text: string }
+/** `tag` is set on compliments. First letter: looks, mind, effort or heart. Second: soft, teasing or bold. */
+export interface AffLine { id: string; cat: CategoryId; style: AffStyle; text: string; tag?: string }
 const STYLE: Record<string, AffStyle> = { c: 'compliment', s: 'second', i: 'inner', f: 'future', q: 'short' };
 
 export function parseAffirmations(raw: string): AffLine[] {
@@ -44,7 +45,7 @@ export function parseAffirmations(raw: string): AffLine[] {
   for (const chunk of raw.replace(/\r/g, '').split(/^# /m).slice(1)) {
     const lines = chunk.split('\n').map((l) => l.trim()).filter(Boolean);
     const cat = lines.shift() as CategoryId;
-    lines.forEach((l, i) => out.push({ id: `${cat}-${i}`, cat, style: STYLE[l[0]], text: l.slice(2) }));
+    lines.forEach((l, i) => { const [, k, tag, text] = l.match(/^(\w)(?:\/(\w\w))? (.*)$/)!; out.push({ id: `${cat}-${i}`, cat, style: STYLE[k], text, ...(tag && { tag }) }); });
   }
   return out;
 }

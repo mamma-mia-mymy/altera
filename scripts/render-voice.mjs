@@ -9,6 +9,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { Mp3Encoder } from '@breezystack/lamejs';
 import { parseScenes, parseShared, parseAffirmations, clipId } from '../src/content/parse.ts';
+import { AREAS, QUESTIONS } from '../src/content/notebook.ts';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const MODELS = arg('models', '.models'); const VOICES = arg('voices', 'af_heart').split(','); const LIMIT = +arg('limit', 0); const ONLY = arg('only', '');
@@ -25,6 +26,7 @@ for (const f of readdirSync(dir).filter((f) => !f.startsWith('_')))
 for (const s of parseScenes('spirit', readFileSync('src/content/guided.md', 'utf8'))) packs.push({ id: s.id, clips: s.beats.flatMap((b, i) => b.variants.map((t, j) => [clipId(s.id, i, j), t])) });
 const byCat = {}; for (const a of parseAffirmations(readFileSync('src/content/affirmations.md', 'utf8'))) (byCat[a.cat] ??= []).push([a.id, a.text]);
 for (const [c, clips] of Object.entries(byCat)) packs.push({ id: `aff-${c}`, clips });
+for (const a of AREAS) if (a.lead.length) packs.push({ id: `you-${a.id}`, clips: [...a.lead.map((t, i) => [`lead.${a.id}.${i}`, t]), ...QUESTIONS.filter((q) => q.area === a.id).flatMap((q) => q.options.filter((o) => o.line).map((o) => [`${q.id}.${o.id}`, o.line]))] });
 
 const root = process.cwd(); const types = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json' };
 const server = createServer(async (q, r) => {

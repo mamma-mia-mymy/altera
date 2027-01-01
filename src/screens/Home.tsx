@@ -10,6 +10,7 @@ import { go } from '../lib/nav.ts';
 import { Button, List, Ring, Row, Screen, Section, Tick } from '../components/ui.tsx';
 import { MoodRow, moodOf, Posy } from '../components/Posy.tsx';
 import { AmbienceTile, SessionCard, SessionRow } from '../components/session.tsx';
+import { PosyAsks } from '../components/notebook.tsx';
 import { CheckInSheet } from './CheckIn.tsx';
 import { HabitIcon, toggleHabit } from './habitIcons.tsx';
 import { useChart, weather } from '../lib/astroText.ts';
@@ -30,6 +31,8 @@ export function Home() {
       </button>
 
       {hero && <div className="gutter mt-5"><SessionCard s={hero} tall kicker={late ? 'Tonight’s Reality Session' : 'Today’s Reality Session'} /></div>}
+
+      <PosyAsks />
 
       {late && !check?.evening ? <div className="gutter mt-6"><button className="card press flex w-full items-center gap-4 p-4 text-left" onClick={() => setSheet({ evening: true })}><span className="grid h-12 w-12 place-items-center rounded-full bg-tintsoft text-tint"><MoonStar size={22} /></span><span className="flex-1"><span className="t-head block">Close the day</span><span className="t-sub block text-ink2">Two questions, one minute</span></span><ArrowRight size={19} className="text-ink3" /></button></div>
         : !check ? <section className="gutter mt-6"><div className="card px-3 pb-3 pt-4"><h2 className="t-head px-1.5 pb-2">How are you, honestly?</h2><MoodRow set={(mood) => setSheet({ mood })} /></div></section> : null}

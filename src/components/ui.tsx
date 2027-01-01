@@ -20,7 +20,7 @@ export function Screen({ title, sub, art, back: canBack, right, children, hero, 
           <div className="ttl t-head max-w-[52vw] truncate text-center" aria-hidden={!!title}>{label ?? title}</div>
           <div className="flex items-center justify-end gap-2">{right}</div>
         </header>
-        {hero ? <div ref={mark}>{hero}</div> : title && <div ref={mark} className={cx('gutter pb-4', canBack ? 'pt-2' : '-mt-11 pt-3')}><h1 className={cx('t-large', !canBack && !!right && 'pr-24')}>{title}</h1>{sub && <div className="t-sub mt-1 text-ink2">{sub}</div>}</div>}
+        {hero ? <div ref={mark}>{hero}</div> : title && <div ref={mark} className={cx('gutter pb-4', canBack ? 'pt-2' : '-mt-11 pt-3')}><h1 className={cx('t-large', !canBack && !!right && 'pr-24')}>{title}</h1>{sub && <div className="t-sub mt-1 text-ink2">{sub}</div>}</div>}{!hero && !title && <div ref={mark} className="pointer-events-none absolute top-[60px] h-px w-px" />}
         <div className={cx('grow', pad && 'pb-48')}>{children}</div>
         {footer}
       </div>

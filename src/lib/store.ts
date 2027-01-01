@@ -16,25 +16,29 @@ export interface Goal {
 }
 export interface Habit { id: string; name: string; icon: string; days: number[]; time: 'morning' | 'day' | 'evening'; log: Record<string, true>; createdAt: string; archived?: boolean }
 export interface Entry { id: string; date: string; createdAt: string; updatedAt: string; template: string; prompt: string; title: string; text: string; mood?: number; fav?: boolean }
-export interface Segment { pack: string; clip: string; text: string; kind: 'intro' | 'beat' | 'deep' | 'bridge' | 'linger' | 'outro'; gap: number }
+export interface Segment { pack: string; clip: string; text: string; kind: 'intro' | 'beat' | 'deep' | 'bridge' | 'linger' | 'outro' | 'you'; gap: number }
 export interface Session {
   id: string; createdAt: string; title: string; cat: CategoryId; cats: CategoryId[]; mood: Mood; intensity: 'light' | 'deep'; length: string; scenes: string[];
   segments: Segment[]; step: string; source: 'library' | 'ai' | 'own' | 'affirmations' | 'guided'; kept?: boolean; fav?: boolean; position?: number; seconds?: number; plays: number; lastPlayed?: string; voice?: string; generated?: string; repeatLines?: number; soft?: boolean;
 }
-export interface SavedAff { id: string; text: string; cat: CategoryId; style: AffStyle | 'evidence' | 'custom'; createdAt: string; origin?: string }
+export interface SavedAff { id: string; text: string; cat: CategoryId; style: AffStyle | 'evidence' | 'you' | 'custom'; createdAt: string; origin?: string }
 export interface CheckIn { id: string; mood: number; energy: number; word?: string; note?: string; at: string; evening?: { win: string; better: string; at: string } }
 export interface Win { id: string; date: string; text: string; kind: 'win' | 'compliment' | 'milestone'; photo?: string }
-export interface Chat { id: string; at: string; from: 'me' | 'posy'; text: string; actions?: { label: string; to: string }[]; mood?: string; live?: boolean }
+export interface Chat { id: string; at: string; from: 'me' | 'posy'; text: string; actions?: { label: string; to: string }[]; mood?: string; live?: boolean; ask?: string; note?: boolean }
 export interface VisionItem { id: string; createdAt: string; kind: 'photo' | 'words'; text: string; cat: string; photo?: string; tall?: boolean }
 export interface DownloadRow { id: string; bytes: number; at: string; label: string }
 export interface DayPlan { id: string; focus: string; identity: string; shift: string; challenge: string; question: string; habit: string; actions: { id: string; text: string; done?: boolean; goal?: string }[]; affs: { id: string; text: string; cat: CategoryId }[]; sessionId: string; eveningId: string; message: string; fresh?: boolean; challengeDone?: boolean; routine: Record<string, boolean> }
 export interface Playlist { id: string; name: string; items: string[]; createdAt: string }
+
+/** One answer in Posy's Notebook: what was tapped, what was written, when, and when it was last confirmed. */
+export interface Note { picks: string[]; own?: string; at: string; ok?: string }
 
 export interface Settings {
   onboarded?: boolean; name: string; birth?: BirthData; companion: string; theme: 'auto' | 'light' | 'night'; focusAreas: string[]; weekdayFocus: Record<number, string>;
   voice: string; rate: number; gap: number; voiceGain: number; ambGain: number; ambience: string; length: string; intensity: 'light' | 'deep'; affStyle: AffStyle; astroOn: boolean;
   routine: { id: string; label: string; part: 'morning' | 'day' | 'evening'; on: boolean; custom?: boolean }[];
   blueprint: Record<string, string>; identity: string; aiUrl: string; aiKey: string; aiOn: boolean; lastBackup?: string; usage: Record<string, string>; installHint?: boolean; autoDownload: boolean; celebrated: Record<string, string>;
+  notes: Record<string, Note>; skips: Record<string, string>; askDaily: boolean; askedOn?: string;
 }
 export const DEFAULTS: Settings = {
   name: '', companion: 'Posy', theme: 'light', focusAreas: [], weekdayFocus: {}, voice: 'af_heart', rate: 1, gap: 1, voiceGain: 1, ambGain: 0.35, ambience: 'pad', length: 'medium', intensity: 'light', affStyle: 'compliment', astroOn: true,
@@ -43,7 +47,7 @@ export const DEFAULTS: Settings = {
     { id: 'habits', label: 'Keep your habits', part: 'day', on: true }, { id: 'step', label: 'Take one step on a goal', part: 'day', on: true },
     { id: 'journal', label: 'Write a few lines', part: 'evening', on: true }, { id: 'review', label: 'Close the day', part: 'evening', on: true }, { id: 'night', label: 'Fall asleep to an evening session', part: 'evening', on: true },
   ],
-  blueprint: {}, identity: '', aiUrl: '', aiKey: '', aiOn: false, usage: {}, autoDownload: true, celebrated: {},
+  blueprint: {}, identity: '', aiUrl: '', aiKey: '', aiOn: false, usage: {}, autoDownload: true, celebrated: {}, notes: {}, skips: {}, askDaily: true,
 };
 
 export interface Tables { goals: Goal; habits: Habit; journal: Entry; sessions: Session; affs: SavedAff; checkins: CheckIn; wins: Win; chat: Chat; vision: VisionItem; downloads: DownloadRow; days: DayPlan; playlists: Playlist; cache: { id: string; at: string; data: unknown } }

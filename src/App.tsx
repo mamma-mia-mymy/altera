@@ -22,7 +22,7 @@ const Habits = lazy(() => import('./screens/Habits.tsx').then((m) => ({ default:
 const Journal = lazy(() => import('./screens/Journal.tsx').then((m) => ({ default: m.Journal }))), Editor = lazy(() => import('./screens/Journal.tsx').then((m) => ({ default: m.Editor })));
 const Methods = lazy(() => import('./screens/Methods.tsx').then((m) => ({ default: m.Methods }))), MethodPage = lazy(() => import('./screens/Methods.tsx').then((m) => ({ default: m.MethodPage })));
 const Astrology = lazy(() => import('./screens/Astrology.tsx').then((m) => ({ default: m.Astrology }))), SkyCalendar = lazy(() => import('./screens/Astrology.tsx').then((m) => ({ default: m.SkyCalendar }))), BirthPage = lazy(() => import('./screens/Astrology.tsx').then((m) => ({ default: m.BirthPage })));
-const Companion = lazy(() => import('./screens/Companion.tsx'));
+const Companion = lazy(() => import('./screens/Companion.tsx')); const Notebook = lazy(() => import('./screens/Notebook.tsx').then((m) => ({ default: m.Notebook }))), Ask = lazy(() => import('./screens/Notebook.tsx').then((m) => ({ default: m.Ask })));
 const Wins = lazy(() => import('./screens/Keepsakes.tsx').then((m) => ({ default: m.Wins }))), Vision = lazy(() => import('./screens/Keepsakes.tsx').then((m) => ({ default: m.Vision }))), Report = lazy(() => import('./screens/Report.tsx'));
 const Profile = lazy(() => import('./screens/Profile.tsx').then((m) => ({ default: m.Profile }))), Setting = lazy(() => import('./screens/Profile.tsx').then((m) => ({ default: m.Setting })));
 
@@ -35,12 +35,12 @@ function page(route: string): ReactNode {
     case 'playlist': return <PlaylistPage id={b} />; case 'downloads': return <Downloads />; case 'ambience': return <AmbienceScreen />; case 'studio': return <Studio cat={b} />;
     case 'blueprint': return b === 'life' ? <LifePage /> : <Blueprint />; case 'goal': return b === 'new' ? <GoalEdit preset={c} /> : c === 'edit' ? <GoalEdit id={b} /> : <GoalPage id={b} />; case 'habits': return <Habits />; case 'habit': return <HabitPage id={b} />;
     case 'journal': return b === 'new' ? <Editor template={c} /> : b ? <Editor id={b} /> : <Journal />; case 'methods': return <Methods />; case 'method': return <MethodPage id={b} />;
-    case 'astrology': return b === 'calendar' ? <SkyCalendar /> : b === 'birth' ? <BirthPage /> : <Astrology />; case 'companion': return <Companion />; case 'wins': return <Wins />; case 'vision': return <Vision />; case 'report': return <Report kind={b} />; case 'profile': return b ? <Setting id={b} /> : <Profile />;
+    case 'astrology': return b === 'calendar' ? <SkyCalendar /> : b === 'birth' ? <BirthPage /> : <Astrology />; case 'companion': return <Companion />; case 'notebook': return b === 'ask' ? <Ask area={c} /> : <Notebook />; case 'wins': return <Wins />; case 'vision': return <Vision />; case 'report': return <Report kind={b} />; case 'profile': return b ? <Setting id={b} /> : <Profile />;
     default: return <Screen title="Not here" back><div className="gutter t-body text-ink2">This page doesn’t exist any more. <button className="font-semibold text-tint" onClick={() => replace('/home')}>Go to Home</button></div></Screen>;
   }
 }
 /** Writing and talking need the whole screen, so the tab bar steps aside. */
-const focused = (r: string) => /^\/(journal\/.+|companion|write|goal\/(new|.+\/edit))/.test(r);
+const focused = (r: string) => /^\/(journal\/.+|companion|write|notebook\/ask|goal\/(new|.+\/edit))/.test(r);
 
 export function App() {
   const route = useRoute(); const s = useSettings(); const open = usePlayerOpen(); const err = useStorageError(); const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches); const [cheer, setCheer] = useState<{ title: string; text: string; goal?: string } | null>(null); const [, day] = useState(dayKey());
