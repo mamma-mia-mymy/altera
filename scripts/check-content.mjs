@@ -1,6 +1,7 @@
 // Guards the writing rules: no "I am ..." affirmations, no duplicate openings, every scene complete.
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseScenes, parseShared, parseAffirmations } from '../src/content/parse.ts';
+import { ANY, ANYTHING, FITS, HURDLES } from '../src/content/plans.ts';
 import { AREAS, FAKE, LIMITS, ORDER, QUESTIONS, STARTERS } from '../src/content/notebook.ts';
 const dir = 'src/content/scenes/'; const problems = []; const scenes = []; const perCatAll = (c) => scenes.filter((s) => s.cat === c).length; let words = 0;
 for (const f of readdirSync(dir).filter((f) => !f.startsWith('_'))) scenes.push(...parseScenes(f.replace('.md', ''), readFileSync(dir + f, 'utf8')));
@@ -25,6 +26,11 @@ for (const q of QUESTIONS) { const made = q.options.filter((o) => o.line); if (m
 for (const a of AREAS) if (QUESTIONS.some((q) => q.area === a.id && q.options.some((o) => o.line)) && a.lead.length < 3) problems.push(`notebook ${a.id}: needs three lead-ins`);
 const lost = (re) => cats.map((c) => [c, scenes.filter((s) => s.cat === c && s.beats.every((b) => b.variants.some((v) => !re.test(v)))).length, aff.filter((x) => x.cat === c && !re.test(x.text)).length]);
 for (const [k, re] of Object.entries({ ...LIMITS, ...FAKE })) { const off = lost(re); const thin = off.filter(([, , n]) => n < 8); if (thin.length) problems.push(`${k} leaves too few affirmations in ${thin.map((t) => t[0])}`); if (k in LIMITS) console.log(`off limits, ${k}: scenes left ${off.filter(([c, n]) => n < perCatAll(c)).map(([c, n]) => `${c} ${n}/${perCatAll(c)}`).join(', ') || 'all'}`); }
+// If-then plans: every part of life has five obstacles, for a goal and for a single step, and both halves read as one sentence.
+const known = HURDLES.map((h) => h.id); for (const i of [...Object.values(FITS).flat(), ...ANY]) if (!known.includes(i)) problems.push(`plans: no obstacle called ${i}`); for (const c of cats) if (!FITS[c]) problems.push(`plans: nothing fits ${c}`); else for (const goal of [true, false]) { const n = new Set([...FITS[c], ...ANY].filter((i) => goal || !HURDLES.find((h) => h.id === i)?.long)).size; if (n < 5) problems.push(`plans ${c}: only ${n} obstacles`); }
+for (const h of HURDLES) { if (h.then.length !== 3) problems.push(`plans ${h.id}: needs three answers`); if (/^if\b/i.test(h.block)) problems.push(`plans ${h.id}: the screen already says "if"`); }
+for (const t of [...HURDLES.flatMap((h) => [h.block, ...h.then]), ...ANYTHING]) { if (/[.!?]$/.test(t)) problems.push(`plans: ends with a full stop: ${t}`); if (/^(then|I'll|I will)\b/i.test(t)) problems.push(`plans: the screen already says "I'll": ${t}`); if (t.length > 60) problems.push(`plans: too long to tap: ${t}`); }
+console.log(`${HURDLES.length} obstacles, ${HURDLES.flatMap((h) => h.then).length} if-then answers`);
 console.log(`${QUESTIONS.length} notebook questions, ${lines} personal lines`);
 const perCat = {}; for (const s of scenes) perCat[s.cat] = (perCat[s.cat] || 0) + 1;
 console.log(`${scenes.length} scenes, ${words} words, ${aff.length} affirmations, ${Object.values(shared).flat().length} shared passages`); console.log(perCat);

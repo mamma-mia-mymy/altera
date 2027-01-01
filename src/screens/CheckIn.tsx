@@ -29,6 +29,6 @@ function Evening() {
     <h3 className="t-head mb-2.5 mt-5">What went right, even slightly?</h3><textarea className={area} rows={3} value={win} onChange={(e) => setWin(e.target.value)} placeholder="One true thing" />{win.trim() && <label className="t-sub mt-2.5 flex items-center gap-2.5 px-1 text-ink2"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} className="h-5 w-5 appearance-auto accent-[var(--tint)]" />Add it to your wins</label>}
     <h3 className="t-head mb-2.5 mt-6">What would make tomorrow one percent easier?</h3><textarea className={area} rows={2} value={better} onChange={(e) => setBetter(e.target.value)} placeholder="Lay out clothes, sleep earlier, send the message first" />
     {!old && <><h3 className="t-head mb-2.5 mt-6">And how was it, overall?</h3><MoodRow value={mood} set={setMood} /></>}
-    {open.length > 0 && <p className="t-sub mt-6 text-ink2">{open.length === 3 ? 'The list didn’t happen today, and that’s allowed.' : `${3 - open.length} of 3 priorities done.`} Anything left from a goal will come back by itself.</p>}
+    {open.length > 0 && <p className="t-sub mt-6 text-ink2">{open.length === day!.actions.length ? 'The list didn’t happen today, and that’s allowed.' : `${day!.actions.length - open.length} of ${day!.actions.length} priorities done.`} Anything left from a goal will come back by itself.</p>}
     <div className="mt-6"><Button wide disabled={!win.trim() && !better.trim()} onClick={save}>Close the day</Button></div></div>;
 }

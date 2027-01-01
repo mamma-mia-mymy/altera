@@ -32,7 +32,7 @@ export function Effect({ q }: { q: Question }) {
   return <div className="gutter mt-5"><div className="rounded-[22px] bg-tintsoft p-5">{line ? <><p className="t-foot flex items-center gap-1.5 font-semibold text-tint"><Headphones size={15} />You’ll hear this in your sessions</p><p className="t-read mt-2">{line}</p></> : own ? <><p className="t-foot font-semibold text-tint">In your affirmations, to read</p><p className="t-read mt-2">{own}</p></> : <p className="t-sub">{AREAS.find((a) => a.id === q.area)!.use}</p>}</div></div>;
 }
 
-function Bubble({ face, text, hop }: { face: Face; text: string; hop?: number }) { return <div className="gutter flex items-end gap-1"><Posy size={96} mood={face} hop={hop} className="-ml-1" /><div key={text} className="rise card relative mb-3 flex-1 !rounded-[22px_22px_22px_6px] px-4 py-3.5" aria-live="polite"><p className="t-body">{text}</p></div></div>; }
+export function Bubble({ face, text, hop }: { face: Face; text: string; hop?: number }) { return <div className="gutter flex items-end gap-1"><Posy size={96} mood={face} hop={hop} className="-ml-1" /><div key={text} className="rise card relative mb-3 flex-1 !rounded-[22px_22px_22px_6px] px-4 py-3.5" aria-live="polite"><p className="t-body">{text}</p></div></div>; }
 
 /** One question, from asking to "got it". */
 export function AskOne({ q, next, onNext, onSkip, sticky, write }: { q: Question; next: string; onNext: () => void; onSkip?: () => void; sticky?: boolean; write?: boolean }) {

@@ -9,7 +9,7 @@ interface Env {
 class Problem extends Error { status: number; constructor(message: string, status = 400) { super(message); this.status = status; } }
 
 const MODEL = 'claude-opus-5-6';
-const SPEAKERS: Record<string, string> = { af_heart: 'luna', bf_emma: 'athena', af_bella: 'asteria', am_michael: 'orion' };
+const SPEAKERS: Record<string, string> = { af_heart: 'luna', bf_emma: 'athena', af_bella: 'asteria', am_michael: 'orion', jack: 'orpheus', luca: 'zeus' };
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
 const number = (v: unknown, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number(v) || lo)));
 const facts = (v: unknown) => JSON.stringify(v ?? {}).slice(0, 6000).replaceAll('<', '‹');
