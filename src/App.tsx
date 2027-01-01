@@ -9,6 +9,7 @@ import { playerState, stop, toggle, usePlayer } from './lib/audio/player.ts';
 import { clock, cx, dayKey } from './lib/util.ts';
 import { artUrl, Button, confirmAlert, Overlays, Screen } from './components/ui.tsx';
 import { Posy } from './components/Posy.tsx';
+import { startTour, Tour, useTrip } from './components/tour.tsx';
 import { showPlayer, useJob, useOnline, usePlayerOpen } from './components/session.tsx';
 import { Home } from './screens/Home.tsx';
 import { Day } from './screens/Day.tsx';
@@ -24,6 +25,7 @@ const Methods = lazy(() => import('./screens/Methods.tsx').then((m) => ({ defaul
 const Astrology = lazy(() => import('./screens/Astrology.tsx').then((m) => ({ default: m.Astrology }))), SkyCalendar = lazy(() => import('./screens/Astrology.tsx').then((m) => ({ default: m.SkyCalendar }))), BirthPage = lazy(() => import('./screens/Astrology.tsx').then((m) => ({ default: m.BirthPage })));
 const Companion = lazy(() => import('./screens/Companion.tsx')); const Notebook = lazy(() => import('./screens/Notebook.tsx').then((m) => ({ default: m.Notebook }))), Ask = lazy(() => import('./screens/Notebook.tsx').then((m) => ({ default: m.Ask })));
 const Wins = lazy(() => import('./screens/Keepsakes.tsx').then((m) => ({ default: m.Wins }))), Vision = lazy(() => import('./screens/Keepsakes.tsx').then((m) => ({ default: m.Vision }))), Report = lazy(() => import('./screens/Report.tsx'));
+const Help = lazy(() => import('./screens/Help.tsx').then((m) => ({ default: m.Help }))), HelpPage = lazy(() => import('./screens/Help.tsx').then((m) => ({ default: m.HelpPage })));
 const Profile = lazy(() => import('./screens/Profile.tsx').then((m) => ({ default: m.Profile }))), Setting = lazy(() => import('./screens/Profile.tsx').then((m) => ({ default: m.Setting })));
 
 const TABS = [{ id: 'home', name: 'Home', icon: House }, { id: 'sessions', name: 'Sessions', icon: Headphones }, { id: 'blueprint', name: 'Blueprint', icon: Target }, { id: 'journal', name: 'Journal', icon: BookOpen }, { id: 'profile', name: 'Profile', icon: CircleUserRound }];
@@ -35,7 +37,7 @@ function page(route: string): ReactNode {
     case 'playlist': return <PlaylistPage id={b} />; case 'downloads': return <Downloads />; case 'ambience': return <AmbienceScreen />; case 'studio': return <Studio cat={b} />;
     case 'blueprint': return b === 'life' ? <LifePage /> : <Blueprint />; case 'goal': return b === 'new' ? <GoalEdit preset={c} /> : c === 'edit' ? <GoalEdit id={b} /> : <GoalPage id={b} />; case 'habits': return <Habits />; case 'habit': return <HabitPage id={b} />;
     case 'journal': return b === 'new' ? <Editor template={c} /> : b ? <Editor id={b} /> : <Journal />; case 'methods': return <Methods />; case 'method': return <MethodPage id={b} />;
-    case 'astrology': return b === 'calendar' ? <SkyCalendar /> : b === 'birth' ? <BirthPage /> : <Astrology />; case 'companion': return <Companion />; case 'notebook': return b === 'ask' ? <Ask area={c} /> : <Notebook />; case 'wins': return <Wins />; case 'vision': return <Vision />; case 'report': return <Report kind={b} />; case 'profile': return b ? <Setting id={b} /> : <Profile />;
+    case 'astrology': return b === 'calendar' ? <SkyCalendar /> : b === 'birth' ? <BirthPage /> : <Astrology />; case 'companion': return <Companion />; case 'notebook': return b === 'ask' ? <Ask area={c} /> : <Notebook />; case 'wins': return <Wins />; case 'vision': return <Vision />; case 'report': return <Report kind={b} />; case 'help': return b ? <HelpPage id={b} /> : <Help />; case 'profile': return b ? <Setting id={b} /> : <Profile />;
     default: return <Screen title="Not here" back><div className="gutter t-body text-ink2">This page doesn’t exist any more. <button className="font-semibold text-tint" onClick={() => replace('/home')}>Go to Home</button></div></Screen>;
   }
 }
@@ -43,14 +45,15 @@ function page(route: string): ReactNode {
 const focused = (r: string) => /^\/(journal\/.+|companion|write|notebook\/ask|goal\/(new|.+\/edit))/.test(r);
 
 export function App() {
-  const route = useRoute(); const s = useSettings(); const open = usePlayerOpen(); const err = useStorageError(); const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches); const [cheer, setCheer] = useState<{ title: string; text: string; goal?: string } | null>(null); const [, day] = useState(dayKey());
+  const route = useRoute(); const s = useSettings(); const open = usePlayerOpen(); const trip = useTrip(); const err = useStorageError(); const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches); const [cheer, setCheer] = useState<{ title: string; text: string; goal?: string } | null>(null); const [, day] = useState(dayKey());
   useEffect(() => { const m = matchMedia('(prefers-color-scheme: dark)'); const f = () => setDark(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const night = s.theme === 'night' || (s.theme === 'auto' && dark);
   useEffect(() => { document.documentElement.dataset.theme = night ? 'night' : 'light'; try { localStorage.setItem('altera-night', night ? '1' : ''); } catch { /* only affects the opening screen */ } document.querySelector('meta[name=theme-color]')?.setAttribute('content', open ? '#4a2540' : night ? '#150f18' : '#fbf3f4'); }, [night, open]);
   useEffect(() => { onCheer(setCheer); const roll = () => { if (!document.hidden && s.onboarded) { const d = buildDay(); day(dayKey()); keepReady([d.sessionId, d.eveningId]); } }; roll(); document.addEventListener('visibilitychange', roll); const t = setInterval(roll, 60000); return () => { document.removeEventListener('visibilitychange', roll); clearInterval(t); }; }, [s.onboarded]);
   useEffect(() => { if (err) confirmAlert({ title: 'Couldn’t save', text: err, yes: 'OK', no: null }).then(clearStorageError); }, [err]);
+  useEffect(() => { if (s.onboarded && s.tour === 'due' && !trip && !open && route === '/home') startTour(); }, [s.onboarded, s.tour, trip, open, route]);
   if (!s.onboarded) return <><Onboarding /><Overlays /></>;
-  return <><div inert={open || undefined}><Suspense fallback={<div className="screen" aria-busy="true" />}><div key={route}>{page(route)}</div></Suspense><Tabs route={route} hidden={focused(route)} /></div>{open && <Player />}{cheer && <Cheer c={cheer} done={() => { const g = cheer.goal; setCheer(null); if (g) go(`/goal/${g}`); }} />}<Overlays /></>;
+  return <><div inert={open || !!trip || undefined}><Suspense fallback={<div className="screen" aria-busy="true" />}><div key={route}>{page(route)}</div></Suspense><Tabs route={route} hidden={focused(route)} /></div>{open && <Player />}{trip && <Tour key={trip.id} t={trip} />}{cheer && <Cheer c={cheer} done={() => { const g = cheer.goal; setCheer(null); if (g) go(`/goal/${g}`); }} />}<Overlays /></>;
 }
 
 function Tabs({ route, hidden }: { route: string; hidden: boolean }) {

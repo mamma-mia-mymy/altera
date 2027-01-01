@@ -78,7 +78,7 @@ input[type='search']::-webkit-search-cancel-button { display: none; }
 input[type='date'], input[type='time'] { text-align: right; } input::-webkit-date-and-time-value { text-align: right; } input::-webkit-datetime-edit { display: flex; justify-content: flex-end; }
 .tabs::before { content: ''; position: absolute; z-index: -1; pointer-events: none; left: -50vw; right: -50vw; top: -30px; bottom: -40px; background: linear-gradient(to top, var(--bg) 34%, color-mix(in srgb, var(--bg) 78%, transparent) 62%, transparent); }
 /* Named only while a page is changing: a permanent name would switch off the blur behind the bar. */
-:root[data-nav] .tabs { view-transition-name: tabs; }
+:root[data-nav] .tabs { view-transition-name: tabs; } :root[data-nav] .tour { view-transition-name: tour; }
 .tabs.off { transform: translateY(160%); opacity: 0; pointer-events: none; }
 .tabrow { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 99px; padding: 5px; }
 .tabrow button { display: grid; justify-items: center; gap: 2px; padding: 7px 0 6px; border-radius: 99px; color: var(--ink2); transition: color .2s, background .25s; }
@@ -100,6 +100,9 @@ input[type='range']::-moz-range-track { height: 5px; border-radius: 9px; backgro
 .scrim::after { content: ''; position: absolute; inset: 30% 0 0; z-index: 0; background: linear-gradient(transparent, rgb(66 20 42 / .30) 45%, rgb(56 16 36 / .74)); }
 .skeleton { background: linear-gradient(100deg, var(--fill) 30%, var(--card) 50%, var(--fill) 70%) 0 0 / 220% 100%; animation: sheen 1.5s linear infinite; border-radius: 10px; }
 
+/* The tour dims everything except the one thing it's talking about. */
+.tour { position: fixed; inset: 0; z-index: 70; animation: fade .3s; } .tour .shade { fill: rgb(44 14 34 / .6); } .tour .ring { fill: none; stroke: rgb(255 255 255 / .9); stroke-width: 2; } :root[data-theme='night'] .tour .shade { fill: rgb(6 2 9 / .74); } :root[data-theme='night'] .tour .ring { stroke: var(--tint); }
+
 .player { position: fixed; inset: 0; z-index: 50; background: #3a1c30; color: #fff; overflow: hidden; animation: up .5s var(--ease-ios); } .player.closing { transform: translateY(100%); transition: transform .34s cubic-bezier(.4, 0, .8, .4); }
 .player .backdrop { position: absolute; inset: -6%; background-size: cover; background-position: center; animation: drift 46s ease-in-out infinite alternate; }
 .player .veil { position: absolute; inset: 0; background: linear-gradient(rgb(50 18 38 / .30), rgb(50 18 38 / .12) 24%, rgb(50 18 38 / .46) 56%, rgb(38 12 30 / .90)); }
@@ -118,6 +121,7 @@ input[type='range']::-moz-range-track { height: 5px; border-radius: 9px; backgro
 :root[data-nav='pop']::view-transition-old(root) { animation: outright .38s var(--ease-ios) both; z-index: 2; } :root[data-nav='pop']::view-transition-new(root) { animation: inleft .38s var(--ease-ios) both; }
 :root[data-nav='tab']::view-transition-old(root) { animation: gone .12s both; } :root[data-nav='tab']::view-transition-new(root) { animation: fade .24s both; }
 ::view-transition-group(tabs) { z-index: 9; } ::view-transition-old(tabs) { animation: none; opacity: 0; } ::view-transition-new(tabs) { animation: none; }
+::view-transition-group(tour) { z-index: 12; } ::view-transition-old(tour) { animation: none; opacity: 0; } ::view-transition-new(tour) { animation: none; }
 @keyframes inright { from { transform: translateX(100%); } } @keyframes outleft { to { transform: translateX(-28%); filter: brightness(.94); } } @keyframes outright { to { transform: translateX(100%); } } @keyframes inleft { from { transform: translateX(-28%); filter: brightness(.94); } } @keyframes gone { to { opacity: 0; } }
 
 @media (min-width: 700px) { .screen > .page { max-width: 640px; margin-inline: auto; } }

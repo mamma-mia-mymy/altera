@@ -40,14 +40,14 @@ After that, every push to `main` publishes a new version. Phones pick it up the 
 2. Download one category in **Profile, Downloads**.
 3. Close ALTERA completely by swiping it away. Turn on airplane mode, and turn off Wi‑Fi as well.
 4. Open it from the Home Screen. Every screen should open.
-5. Play a session marked **Downloaded** and lock the phone. The sound should carry on.
+5. Play a session marked **On this phone** and lock the phone. The sound should carry on.
 6. Write a journal entry, tick a habit, close the app and open it again. Both should still be there.
 
 ## What needs a connection
 
 | Always works offline | Works once downloaded | Needs a connection |
 |---|---|---|
-| All screens, goals, habits, journal, vision board | Narrated sessions and affirmations | Sessions marked Online, which stream |
+| All screens, goals, habits, journal, vision board | Narrated sessions and affirmations | Sessions marked Streams online |
 | New library sessions and affirmations as text | Giving your own text a voice, after a 92 MB download | AI-written scenes, lines and chat |
 | Chart, transits and moon phases | | App updates |
 | Soundscapes, Posy's Notebook and simple companion replies | | |
@@ -70,6 +70,14 @@ Posy asks five questions to begin with, then at most one a day: the dream life, 
 Notes stay on the phone and in the backups you make. They aren't part of this repository, and they're never sent to the optional AI service. Posy learns only from these questions, not from free chat.
 
 The questions, answers and recorded lines are in `src/content/notebook.ts`. After changing a line, record it again with `scripts/render-voice.mjs --only you-`.
+
+## The tour and Help
+
+The first time someone finishes setting up, Posy offers a one-minute tour. It opens the real screens and lights up one thing on each. It can be skipped at any point, and played again from Help. People who already use ALTERA aren't interrupted by it.
+
+Help is the **?** at the top of Home, and a row in Profile. It can be searched, works offline, and its **Show me** buttons take you to the real control. Posy also answers questions about the app in the chat, such as "How do I change the narrator?"
+
+The tour's words are in `src/content/tour.ts` and the Help pages are in `src/content/help.ts`. To point at something new, give it a `tip` where it's drawn. `npm run check:content` fails if a page names a button that isn't in the app, or points at something that isn't there.
 
 ## Optional AI
 

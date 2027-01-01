@@ -40,7 +40,7 @@ export interface Settings {
   voice: string; rate: number; gap: number; voiceGain: number; ambGain: number; ambience: string; length: string; intensity: 'light' | 'deep'; affStyle: AffStyle; astroOn: boolean;
   routine: { id: string; label: string; part: 'morning' | 'day' | 'evening'; on: boolean; custom?: boolean }[];
   blueprint: Record<string, string>; identity: string; aiUrl: string; aiKey: string; aiOn: boolean; lastBackup?: string; usage: Record<string, string>; installHint?: boolean; autoDownload: boolean; celebrated: Record<string, string>;
-  notes: Record<string, Note>; skips: Record<string, string>; askDaily: boolean; askedOn?: string;
+  notes: Record<string, Note>; skips: Record<string, string>; askDaily: boolean; askedOn?: string; /** due: just set up, so the tour is offered on Home. */ tour?: 'due' | 'done';
 }
 export const DEFAULTS: Settings = {
   name: '', companion: 'Posy', theme: 'light', focusAreas: [], weekdayFocus: {}, voice: 'af_heart', rate: 1, gap: 1, voiceGain: 1, ambGain: 0.35, ambience: 'pad', length: 'medium', intensity: 'light', affStyle: 'compliment', astroOn: true,

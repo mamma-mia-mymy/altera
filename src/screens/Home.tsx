@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, ChevronRight, Moon, MoonStar, Plus, Shuffle } from 'lucide-react';
+import { ArrowRight, ChevronRight, CircleQuestionMark, Moon, MoonStar, Plus, Shuffle } from 'lucide-react';
 import { useAll, useRow, useSettings, get } from '../lib/store.ts';
 import { buildDay } from '../lib/engine/daily.ts';
 import { dueOn, streak } from '../lib/engine/habits.ts';
@@ -7,7 +7,7 @@ import { focusOf } from '../content/focus.ts';
 import { AMBIENCES } from '../lib/audio/ambience.ts';
 import { cx, dayKey, dayPart, fmt, plural } from '../lib/util.ts';
 import { go } from '../lib/nav.ts';
-import { Button, List, Ring, Row, Screen, Section } from '../components/ui.tsx';
+import { Button, IconButton, List, Ring, Row, Screen, Section } from '../components/ui.tsx';
 import { MoodRow, moodOf, Posy } from '../components/Posy.tsx';
 import { Priorities } from '../components/plan.tsx';
 import { AmbienceTile, SessionCard, SessionRow } from '../components/session.tsx';
@@ -25,20 +25,20 @@ export function Home() {
   const hero = get('sessions', late ? day.eveningId : day.sessionId); const other = get('sessions', late ? day.sessionId : day.eveningId); const first = s.name.trim().split(' ')[0]; const done = day.actions.filter((a) => a.done).length;
   const face = part === 'night' ? 'sleepy' : done === 3 ? 'proud' : check && check.mood <= 2 ? 'caring' : 'happy';
   return (
-    <Screen label={fmt(new Date(), { weekday: 'long', month: 'short', day: 'numeric' })} art={focus.cat} hero={
+    <Screen label={fmt(new Date(), { weekday: 'long', month: 'short', day: 'numeric' })} art={focus.cat} right={<IconButton icon={CircleQuestionMark} label="Help" tip="help" onClick={() => go('/help')} />} hero={
       <div className="gutter -mt-10 pb-1"><p className="t-sub font-medium text-ink2">{fmt(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</p><h1 className="t-hero mt-1">{HELLO[part]}{first && `, ${first}`}</h1></div>}>
       <button className="gutter mt-5 flex w-full items-end gap-1 text-left" onClick={() => go('/companion')} aria-label={`${s.companion} says: ${day.message}. Open chat`}>
         <Posy size={96} mood={face} className="-ml-1" /><span className="card press relative mb-3 flex-1 !rounded-[22px_22px_22px_6px] px-4 py-3.5"><span className="t-sub block">{day.message}</span><span className="t-foot mt-2 flex items-center gap-0.5 font-semibold text-tint">Talk to {s.companion}<ChevronRight size={14} /></span></span>
       </button>
 
-      {hero && <div className="gutter mt-5"><SessionCard s={hero} tall kicker={late ? 'Tonight’s Reality Session' : 'Today’s Reality Session'} /></div>}
+      {hero && <div className="gutter mt-5"><div data-tip="session"><SessionCard s={hero} tall kicker={late ? 'Tonight’s Reality Session' : 'Today’s Reality Session'} /></div></div>}
 
       <PosyAsks />
 
-      {late && !check?.evening ? <div className="gutter mt-6"><button className="card press flex w-full items-center gap-4 p-4 text-left" onClick={() => setSheet({ evening: true })}><span className="grid h-12 w-12 place-items-center rounded-full bg-tintsoft text-tint"><MoonStar size={22} /></span><span className="flex-1"><span className="t-head block">Close the day</span><span className="t-sub block text-ink2">Two questions, one minute</span></span><ArrowRight size={19} className="text-ink3" /></button></div>
-        : !check ? <section className="gutter mt-6"><div className="card px-3 pb-3 pt-4"><h2 className="t-head px-1.5 pb-2">How are you, honestly?</h2><MoodRow set={(mood) => setSheet({ mood })} /></div></section> : null}
+      {late && !check?.evening ? <div className="gutter mt-6"><button data-tip="mood" className="card press flex w-full items-center gap-4 p-4 text-left" onClick={() => setSheet({ evening: true })}><span className="grid h-12 w-12 place-items-center rounded-full bg-tintsoft text-tint"><MoonStar size={22} /></span><span className="flex-1"><span className="t-head block">Close the day</span><span className="t-sub block text-ink2">Two questions, one minute</span></span><ArrowRight size={19} className="text-ink3" /></button></div>
+        : !check ? <section className="gutter mt-6"><div data-tip="mood" className="card px-3 pb-3 pt-4"><h2 className="t-head px-1.5 pb-2">How are you, honestly?</h2><MoodRow set={(mood) => setSheet({ mood })} /></div></section> : null}
 
-      <Section title={focus.name} more="Full day" onMore={() => go('/day')}>
+      <Section title={focus.name} more="Full day" tip="fullday" onMore={() => go('/day')}>
         <p className="t-read gutter -mt-2 text-ink2">Today, you’re {day.identity[0].toLowerCase() + day.identity.slice(1)}.</p>
         <Priorities day={day} className="!mt-4" />
       </Section>
