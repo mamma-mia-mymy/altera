@@ -1,22 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, AudioLines, ChevronDown, Check, CircleCheck, Heart, Pause, Play, Repeat, RotateCcw, RotateCw, SkipForward, SlidersHorizontal, TextQuote, Timer } from 'lucide-react';
-import { get, patch, put, setSettings, useSettings } from '../lib/store.ts';
+import { get, patch, put, setSettings, useSettings, type Session } from '../lib/store.ts';
 import { playSession, remix, seek, setRate, setRepeat, setSleep, skip, toggle, usePlayer, playAmbience } from '../lib/audio/player.ts';
 import { AMBIENCES, ambOf } from '../lib/audio/ambience.ts';
 import { isGen, recorded, whereIs } from '../lib/audio/voices.ts';
 import { compose } from '../lib/engine/scenario.ts';
 
-import { clock, cx, dayKey, uid } from '../lib/util.ts';
+import { clock, cx } from '../lib/util.ts';
 import { go } from '../lib/nav.ts';
 import { artUrl, Button, Chips, List, Row, Segmented, Sheet, Slide, toast } from '../components/ui.tsx';
 import { saveOffline, showPlayer, useJob, useSession } from '../components/session.tsx';
 import { Posy } from '../components/Posy.tsx';
+import { StepActions } from '../components/plan.tsx';
 
 export function Player() {
   const p = usePlayer(); const s = useSession(p.session?.id ?? '') ?? p.session; const [closing, setClosing] = useState(false); const [words, setWords] = useState(true); const [sheet, setSheet] = useState<'sound' | 'timer' | null>(null); const job = useJob(); const [after, setAfter] = useState(false); const fin = useRef(p.finished); const drag = useRef<number | null>(null); const box = useRef<HTMLDivElement>(null);
   const close = () => { setClosing(true); setTimeout(() => showPlayer(false), 300); };
   useEffect(() => { if (p.finished !== fin.current) { fin.current = p.finished; if (!p.queue.length) setAfter(true); } }, [p.finished]); useEffect(() => { if (p.playing) setAfter(false); }, [p.playing]);
-  useEffect(() => { if (p.kind === 'none') showPlayer(false); }, [p.kind]); useEffect(() => { box.current?.focus(); const k = (e: KeyboardEvent) => { if (sheet) return; if (e.key === 'Escape') close(); if (e.key === ' ' && !(e.target as Element).closest('button, input')) { e.preventDefault(); toggle(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [sheet]);
+  useEffect(() => { if (p.kind === 'none') showPlayer(false); }, [p.kind]); useEffect(() => { box.current?.focus(); const k = (e: KeyboardEvent) => { if (sheet) return; if (e.key === 'Escape') close(); if (e.key === ' ' && !(e.target as Element).closest('button, input, textarea, .sheet')) { e.preventDefault(); toggle(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [sheet]);
   const amb = p.kind === 'ambience'; const loading = p.status === 'loading'; const left = Math.max(0, p.duration - p.time);
   const down = (e: React.PointerEvent) => { if ((e.target as Element).closest('button')) return; drag.current = e.clientY; }, move = (e: React.PointerEvent) => { if (drag.current !== null && box.current) box.current.style.transform = `translateY(${Math.max(0, e.clientY - drag.current)}px)`; }, up = (e: React.PointerEvent) => { if (drag.current === null || !box.current) return; const d = e.clientY - drag.current; drag.current = null; box.current.style.transition = 'transform .3s var(--ease-ios)'; if (d > 120) { box.current.style.transform = 'translateY(100%)'; setTimeout(() => showPlayer(false), 260); } else box.current.style.transform = ''; };
   return (
@@ -28,7 +29,7 @@ export function Player() {
           {s && !amb ? <button className="round press" aria-pressed={!!s.fav} aria-label={s.fav ? 'Remove from favourites' : 'Add to favourites'} onClick={() => patch('sessions', s.id, { fav: !s.fav, kept: true })}><Heart size={23} fill={s.fav ? 'currentColor' : 'none'} /></button> : <span />}
         </header>
 
-        <div className="relative min-h-0 flex-1">{p.status === 'error' ? <Problem text={p.error} id={s?.id} /> : after && s?.step ? <After step={s.step} id={s.id} close={close} /> : words && !amb && s ? <Words /> : <Orb />}</div>
+        <div className="relative min-h-0 flex-1">{p.status === 'error' ? <Problem text={p.error} id={s?.id} /> : after && s?.step ? <After step={s.step} s={s} close={close} /> : words && !amb && s ? <Words /> : <Orb />}</div>
 
         <div className="px-6">
           <h1 className="t-1">{p.title}</h1>
@@ -65,9 +66,9 @@ function Problem({ text, id }: { text: string; id?: string }) {
   const s = id ? get('sessions', id) : undefined; const any = () => { const n = compose({ cat: s?.cat, length: 'short', intensity: 'light' }); if (whereIs(n) === 'phone') playSession(n, { from: 0 }); else toast('Nothing is downloaded yet'); };
   return <div className="grid h-full place-content-center justify-items-center px-8 text-center" role="alert"><Posy mood="caring" size={110} /><h2 className="t-3 mt-4">This one can’t play right now</h2><p className="t-sub mt-2 max-w-[300px] opacity-95">{text}</p><div className="mt-5 flex flex-wrap justify-center gap-2.5">{s && <Button small kind="white" onClick={() => playSession(s)}>Try again</Button>}{s && !s.segments.some((x) => isGen(x.pack)) && <Button small kind="white" onClick={any}>Play a downloaded one</Button>}</div></div>;
 }
-function After({ step, id, close }: { step: string; id: string; close: () => void }) {
-  const k = dayKey(); const [added, setAdded] = useState(false); const add = () => { const d = get('days', k); if (d) { patch('days', k, { actions: [...d.actions, { id: uid(), text: step }] }); setAdded(true); } };
-  return <div className="rise grid h-full place-content-center justify-items-center px-7 text-center"><Posy mood="proud" size={104} hop={1} /><p className="t-sub mt-4 font-semibold">Now bring it with you</p><p className="t-quote mt-2">{step}</p><div className="mt-6 flex flex-wrap justify-center gap-2.5">{added ? <span className="t-sub flex min-h-11 items-center gap-2 font-semibold"><Check size={19} />Added to today</span> : <Button small kind="white" onClick={add}>Add to today</Button>}<Button small kind="white" onClick={() => { close(); setTimeout(() => go(`/session/${id}`), 320); }}>See session</Button></div></div>;
+/** The session is over, so this is the moment to turn it into one real thing. */
+function After({ step, s, close }: { step: string; s: Session; close: () => void }) {
+  return <div className="noscroll absolute inset-0 overflow-y-auto [mask-image:linear-gradient(#000_calc(100%-20px),transparent)]"><div className="rise grid min-h-full place-content-center justify-items-center px-6 py-3 text-center"><Posy mood="proud" size={104} hop={1} className="[@media(max-height:720px)]:hidden" /><p className="t-sub mt-4 font-semibold">Now bring it with you</p><p className="t-quote mt-2 [@media(max-height:640px)]:!text-[1.15rem]">{step}</p><StepActions text={step} cat={s.cat} light><Button small kind="veil" onClick={() => { close(); setTimeout(() => go(`/session/${s.id}`), 320); }}>See session</Button></StepActions></div></div>;
 }
 
 function Sound({ amb }: { amb: boolean }) {

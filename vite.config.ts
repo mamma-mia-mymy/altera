@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { RECIPES, blend } from './src/lib/audio/recipes.ts';
 
 /**
  * Writes dist/sw.js with the exact list of files the installed app needs to open with no connection.
@@ -34,10 +35,13 @@ function voiceEngine(): Plugin {
     ...['ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'].map((f) => [f, `node_modules/@huggingface/transformers/dist/${f}`]),
     ...['af_heart', 'bf_emma', 'am_michael', 'af_bella'].map((v) => [`${v}.bin`, `node_modules/kokoro-js/voices/${v}.bin`]),
   ]);
+  const voice = (v: string) => { const b = readFileSync(`node_modules/kokoro-js/voices/${v}.bin`); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+  const made = Object.fromEntries(Object.entries(RECIPES).map(([id, r]) => [`${id}.bin`, () => Buffer.from(blend(Object.entries(r.mix).map(([v, w]) => [voice(v), w])).buffer)]));
+  const read = (n: string) => made[n]?.() ?? (files[n] && readFileSync(files[n]));
   return {
     name: 'altera-voice-engine',
-    configureServer(s) { s.middlewares.use((q, r, next) => { const f = files[(q.url ?? '').split('?')[0].split('/voice-engine/')[1] ?? '']; if (!f) return next(); r.setHeader('content-type', f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'); r.end(readFileSync(f)); }); },
-    generateBundle() { for (const [n, f] of Object.entries(files)) this.emitFile({ type: 'asset', fileName: `voice-engine/${n}`, source: readFileSync(f) }); },
+    configureServer(s) { s.middlewares.use((q, r, next) => { const f = (q.url ?? '').split('?')[0].split('/voice-engine/')[1] ?? '', b = read(f); if (!b) return next(); r.setHeader('content-type', f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'); r.end(b); }); },
+    generateBundle() { for (const n of [...Object.keys(files), ...Object.keys(made)]) this.emitFile({ type: 'asset', fileName: `voice-engine/${n}`, source: read(n) }); },
   };
 }
 

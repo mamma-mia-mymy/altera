@@ -32,7 +32,7 @@ After that, every push to `main` publishes a new version. Phones pick it up the 
 2. Tap **Share**, then **Add to Home Screen**, then **Add**.
 3. Open ALTERA from its new icon and set it up **there**. Safari and the Home Screen app don't share storage.
 4. Leave it open for about a minute the first time, so it can save itself and your first two sessions.
-5. For a trip, go to **Profile, Downloads** and choose the categories you want. The full library is about 50 MB for each narrator.
+5. For a trip, go to **Profile, Downloads** and choose the categories you want. The full library is about 60 MB for each narrator.
 
 ## Check that it works offline
 
@@ -52,11 +52,17 @@ After that, every push to `main` publishes a new version. Phones pick it up the 
 | Chart, transits and moon phases | | App updates |
 | Soundscapes, Posy's Notebook and simple companion replies | | |
 
+## Plans for the hard part
+
+Setting a goal, or finishing a session, leads to two questions: "What might stop you?" and "If that happens, what will you do?" The answers become one sentence, such as "If I'm too tired, I'll do five minutes and stop there." It shows on the goal, under that step in today's priorities, and in Posy's reply when you say you're stuck. Both questions can be skipped. The suggested answers are in `src/content/plans.ts`. Naming an obstacle and making an if-then plan are among the better-studied ways to follow through, and the Methods page says how strong that evidence is.
+
+Plans are stored with the goal or the day on the phone, and they're included in backups. They aren't sent to an AI service.
+
 ## Posy's Notebook
 
 Posy asks five questions to begin with, then at most one a day: the dream life, the person you want beside you, money, compliments, hard days, and what should never come up. Every answer is a note you can change or remove.
 
-- **Tapped answers** have a passage recorded in both narrators' voices, and sessions include the ones that are yours.
+- **Tapped answers** have a passage recorded in every narrator's voice, and sessions include the ones that are yours.
 - **Your own words** can't be recorded ahead of time, so they appear in writing: affirmations, journal questions and Posy's messages.
 - **Compliments** follow the kind and tone you like, and skip the ones that feel fake.
 - **Off limits** topics are kept out of everything the app chooses for you.
@@ -98,4 +104,4 @@ npm run dev
 
 ## Credits
 
-Narration is made with [Kokoro‑82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Planet positions come from [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT). Icons are from [Lucide](https://lucide.dev) (ISC).
+Narration is made with [Kokoro‑82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). Jack and Luca are blends of its voices, lowered a little, and Luca has Italian pronunciation rules on top. The recipes are in `src/lib/audio/recipes.ts`. Planet positions come from [Astronomy Engine](https://github.com/cosinekitty/astronomy) (MIT). Icons are from [Lucide](https://lucide.dev) (ISC).

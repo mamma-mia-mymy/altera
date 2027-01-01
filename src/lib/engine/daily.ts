@@ -48,6 +48,7 @@ export function buildDay(date = dayKey(), force?: string): DayPlan {
   const identity = fresh(`id-${focus.id}`, focus.identity, seed, usage), shift = fresh(`sh-${focus.id}`, focus.shift, seed, usage), challenge = fresh(`ch-${focus.id}`, focus.challenges, seed, usage), ask = question(date, focus, usage), habit = fresh(`ha-${focus.id}`, focus.habits, seed, usage);
   const actions: DayPlan['actions'] = goalActions(focus, seed);
   while (actions.length < 3) { const t = fresh(`ac-${focus.id}`, focus.actions, seed, usage); if (!actions.some((a) => a.text === t)) actions.push({ id: `${date}-${actions.length}`, text: t }); }
+  actions.push(...(old?.actions.filter((a) => a.added && !actions.some((b) => b.text === a.text)) ?? [])); // what you added yourself stays when the focus changes
   setSettings({ usage });
   const morning = compose({ cat: focus.cat, length: s.length === 'sleep' ? 'medium' : s.length, intensity: s.intensity, part: 'morning', seed: seed + focus.id + 'am', id: `day-${date}` });
   put('sessions', morning);

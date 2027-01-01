@@ -1,5 +1,6 @@
 /** On-device narrator: turns new text into real MP3 audio without sending it anywhere. */
 import { Mp3Encoder } from '@breezystack/lamejs';
+import { teach } from './recipes.ts';
 const REPO = 'onnx-community/Kokoro-82M-v1.0-ONNX'; const HF = `https://huggingface.co/${REPO}/resolve/main/voices/`;
 const engine = new URL('voice-engine/', (self as any).name || location.href).href;
 const real = self.fetch.bind(self); // narrator files come from this site, not a CDN
@@ -10,7 +11,7 @@ const load = () => (tts ??= (async () => {
   // @ts-expect-error the browser build has no type entry
   const { KokoroTTS, env } = await import('../../../node_modules/kokoro-js/dist/kokoro.web.js'); env.wasmPaths = engine;
   const files: Record<string, [number, number]> = {};
-  return KokoroTTS.from_pretrained(REPO, { dtype: 'q8', device: 'wasm', progress_callback: (p: any) => { if (p.status === 'progress' && p.total) { files[p.file] = [p.loaded, p.total]; const v = Object.values(files); post({ progress: v.reduce((a, b) => a + b[0], 0), total: Math.max(92e6, v.reduce((a, b) => a + b[1], 0)) }); } } });
+  return teach(await KokoroTTS.from_pretrained(REPO, { dtype: 'q8', device: 'wasm', progress_callback: (p: any) => { if (p.status === 'progress' && p.total) { files[p.file] = [p.loaded, p.total]; const v = Object.values(files); post({ progress: v.reduce((a, b) => a + b[0], 0), total: Math.max(92e6, v.reduce((a, b) => a + b[1], 0)) }); } } }));
 })().catch((e) => { tts = null; throw e; }));
 
 /** The voice model reads about 400 characters at once, so longer passages are split between sentences. */

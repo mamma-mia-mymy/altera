@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, ChevronRight, Moon, MoonStar, Plus, Shuffle } from 'lucide-react';
 import { useAll, useRow, useSettings, get } from '../lib/store.ts';
-import { buildDay, toggleAction } from '../lib/engine/daily.ts';
+import { buildDay } from '../lib/engine/daily.ts';
 import { dueOn, streak } from '../lib/engine/habits.ts';
 import { focusOf } from '../content/focus.ts';
 import { AMBIENCES } from '../lib/audio/ambience.ts';
 import { cx, dayKey, dayPart, fmt, plural } from '../lib/util.ts';
 import { go } from '../lib/nav.ts';
-import { Button, List, Ring, Row, Screen, Section, Tick } from '../components/ui.tsx';
+import { Button, List, Ring, Row, Screen, Section } from '../components/ui.tsx';
 import { MoodRow, moodOf, Posy } from '../components/Posy.tsx';
+import { Priorities } from '../components/plan.tsx';
 import { AmbienceTile, SessionCard, SessionRow } from '../components/session.tsx';
 import { PosyAsks } from '../components/notebook.tsx';
 import { CheckInSheet } from './CheckIn.tsx';
@@ -39,7 +40,7 @@ export function Home() {
 
       <Section title={focus.name} more="Full day" onMore={() => go('/day')}>
         <p className="t-read gutter -mt-2 text-ink2">Today, you’re {day.identity[0].toLowerCase() + day.identity.slice(1)}.</p>
-        <List className="!mt-4">{day.actions.map((a) => <div key={a.id} className="flex min-h-[56px] items-center gap-3.5 px-4 py-3"><Tick on={!!a.done} label={a.text} onClick={() => toggleAction(day, a.id)} /><span className="min-w-0 flex-1"><span className={cx('t-body block transition-colors', a.done && 'text-ink3 line-through decoration-1')}>{a.text}</span>{a.goal && <button className="t-foot mt-0.5 block truncate text-tint" onClick={() => go(`/goal/${a.goal}`)}>{get('goals', a.goal)?.name}</button>}</span></div>)}</List>
+        <Priorities day={day} className="!mt-4" />
       </Section>
 
       <Section title="Said to you today" more="Studio" onMore={() => go('/studio')}>

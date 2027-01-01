@@ -8,11 +8,13 @@ import type { BirthData } from './astro.ts';
 import type { AffStyle, CategoryId, Mood } from '../content/parse.ts';
 
 export interface Milestone { id: string; text: string; done?: string }
+/** An if-then plan: "If {block}, I'll {then}." */
+export interface Plan { block: string; then: string }
 export type Timeframe = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'annual' | 'life';
 export interface Goal {
   id: string; name: string; description: string; category: string; timeframe: Timeframe; start: string; target?: string;
   unit?: string; goalValue?: number; value?: number; progress: number; log: { date: string; progress: number }[];
-  milestones: Milestone[]; actions: Milestone[]; habits: string[]; notes: string; status: 'active' | 'paused' | 'done' | 'archived'; doneAt?: string; createdAt: string;
+  milestones: Milestone[]; actions: Milestone[]; habits: string[]; notes: string; status: 'active' | 'paused' | 'done' | 'archived'; doneAt?: string; createdAt: string; plan?: Plan;
 }
 export interface Habit { id: string; name: string; icon: string; days: number[]; time: 'morning' | 'day' | 'evening'; log: Record<string, true>; createdAt: string; archived?: boolean }
 export interface Entry { id: string; date: string; createdAt: string; updatedAt: string; template: string; prompt: string; title: string; text: string; mood?: number; fav?: boolean }
@@ -27,7 +29,7 @@ export interface Win { id: string; date: string; text: string; kind: 'win' | 'co
 export interface Chat { id: string; at: string; from: 'me' | 'posy'; text: string; actions?: { label: string; to: string }[]; mood?: string; live?: boolean; ask?: string; note?: boolean }
 export interface VisionItem { id: string; createdAt: string; kind: 'photo' | 'words'; text: string; cat: string; photo?: string; tall?: boolean }
 export interface DownloadRow { id: string; bytes: number; at: string; label: string }
-export interface DayPlan { id: string; focus: string; identity: string; shift: string; challenge: string; question: string; habit: string; actions: { id: string; text: string; done?: boolean; goal?: string }[]; affs: { id: string; text: string; cat: CategoryId }[]; sessionId: string; eveningId: string; message: string; fresh?: boolean; challengeDone?: boolean; routine: Record<string, boolean> }
+export interface DayPlan { id: string; focus: string; identity: string; shift: string; challenge: string; question: string; habit: string; actions: { id: string; text: string; done?: boolean; goal?: string; /** Put there by you, from a session. */ added?: boolean; cat?: CategoryId; plan?: Plan }[]; affs: { id: string; text: string; cat: CategoryId }[]; sessionId: string; eveningId: string; message: string; fresh?: boolean; challengeDone?: boolean; routine: Record<string, boolean> }
 export interface Playlist { id: string; name: string; items: string[]; createdAt: string }
 
 /** One answer in Posy's Notebook: what was tapped, what was written, when, and when it was last confirmed. */

@@ -5,6 +5,8 @@ import sharedRaw from './scenes/_shared.md?raw';
 export type { CategoryId, Mood, Scene, AffLine, AffStyle } from './parse.ts';
 import { AREAS as AREAS_RAW, QUESTIONS as QUESTIONS_RAW, type Question } from './notebook.ts';
 export { clipId } from './parse.ts';
+import { ANYTHING as ANYTHING_RAW, HURDLES as HURDLES_RAW, type Hurdle } from './plans.ts';
+export { ANY, FITS, type Hurdle } from './plans.ts';
 export { FAKE, LIMITS, ORDER, STARTERS, type Area, type Choice, type Question } from './notebook.ts';
 
 export interface Category { id: CategoryId; name: string; short: string; line: string; ambience: string; near: CategoryId[] }
@@ -41,6 +43,8 @@ export const AFFIRMATIONS: AffLine[] = parseAffirmations(affRaw).map((a) => ({ .
 const curlAll = <T,>(x: T): T => (typeof x === 'string' ? curl(x) : Array.isArray(x) ? x.map(curlAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, curlAll(v)])) : x) as T;
 export const AREAS = curlAll(AREAS_RAW);
 export const QUESTIONS: Question[] = curlAll(QUESTIONS_RAW);
+export const HURDLES: Hurdle[] = curlAll(HURDLES_RAW);
+export const ANYTHING = curlAll(ANYTHING_RAW);
 export const questionOf = (id: string) => QUESTIONS.find((q) => q.id === id);
 
 export const MOODS: { id: Mood; name: string }[] = [

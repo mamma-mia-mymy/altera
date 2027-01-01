@@ -5,6 +5,8 @@ export interface Voice { id: string; name: string; about: string; recorded: bool
 export const VOICES: Voice[] = [
   { id: 'af_heart', name: 'Heart', about: 'Warm and close, American', recorded: true },
   { id: 'bf_emma', name: 'Emma', about: 'Soft and measured, British', recorded: true },
+  { id: 'jack', name: 'Jack', about: 'Deep, with an American accent', recorded: true },
+  { id: 'luca', name: 'Luca', about: 'Deep, with an Italian accent', recorded: true },
   { id: 'af_bella', name: 'Bella', about: 'Bright and smooth, American', recorded: false },
   { id: 'am_michael', name: 'Michael', about: 'Low and steady, American', recorded: false },
 ];
@@ -24,12 +26,12 @@ const row = (v: string, p: string) => `${v}/${p}`;
 export const hasPack = (v: string, p: string) => (isGen(p) ? !!get('downloads', `gen/${p}`) : !!get('downloads', row(v, p)));
 
 /** A narrator whose recording of this session is saved on the phone, trying the chosen one first. */
-export const savedVoice = (s: Session, want = s.voice ?? getSettings().voice) => [want, 'af_heart', 'bf_emma'].find((v) => packsOf(s).every((p) => isYou(p) || hasPack(v, p)));
+export const savedVoice = (s: Session, want = s.voice ?? getSettings().voice) => [want, ...recorded().map((v) => v.id)].find((v) => packsOf(s).every((p) => isYou(p) || hasPack(v, p)));
 
 /** Narrator used for a session's recorded parts: the chosen one if recorded, otherwise Heart. Offline, whichever is saved. */
 export async function narratorFor(s: Session, want = s.voice ?? getSettings().voice) {
   if (!navigator.onLine) { const v = savedVoice(s, want); if (v) return v; }
-  for (const v of [want, 'af_heart', 'bf_emma']) { const i = await loadIndex(v); if (packsOf(s).every((p) => isGen(p) || isYou(p) || i[p])) return v; }
+  for (const v of [want, ...recorded().map((x) => x.id)]) { const i = await loadIndex(v); if (packsOf(s).every((p) => isGen(p) || isYou(p) || i[p])) return v; }
   return 'af_heart';
 }
 
