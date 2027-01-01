@@ -1,0 +1,13 @@
+node_modules
+dist
+.models
+*.local
+.DS_Store
+test-results
+server/.dev.vars
+server/node_modules
+.wrangler
+# Your private details. Never commit these.
+personal/
+# Local preview settings
+.claude

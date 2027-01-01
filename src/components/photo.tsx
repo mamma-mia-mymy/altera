@@ -1,0 +1,9 @@
+import { useEffect, useState } from 'react';
+import { delFile, getFile, putFile } from '../lib/store.ts';
+import { uid } from '../lib/util.ts';
+const urls = new Map<string, string>();
+export function usePhoto(id?: string) { const [u, setU] = useState(id ? urls.get(id) : undefined); useEffect(() => { if (!id || urls.has(id)) { setU(id && urls.get(id)); return; } let live = true; getFile(id).then((f) => { if (!f) return; const x = urls.get(id) ?? URL.createObjectURL(new Blob([f.buf], { type: f.type })); urls.set(id, x); if (live) setU(x); }); return () => { live = false; }; }, [id]); return u; }
+export const Photo = ({ id, className, alt = '' }: { id?: string; className?: string; alt?: string }) => { const u = usePhoto(id); return u ? <img src={u} alt={alt} className={className} /> : <div className={`skeleton min-h-32 ${className ?? ''}`} />; };
+/** Shrinks a photo and strips its metadata, including location, before it's stored. */
+export async function savePhoto(file: File): Promise<string> { const url = URL.createObjectURL(file); try { const img = new Image(); img.src = url; await img.decode(); const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); const b = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.85)); if (!b) throw new Error(); const id = `photo/${uid()}`; await putFile(id, { buf: await b.arrayBuffer(), type: 'image/jpeg' }); return id; } catch { throw new Error('That photo couldn’t be read. Try another one, or a screenshot of it.'); } finally { URL.revokeObjectURL(url); } }
+export const dropPhoto = (id?: string) => { if (!id) return; const u = urls.get(id); if (u) { URL.revokeObjectURL(u); urls.delete(id); } delFile(id); };

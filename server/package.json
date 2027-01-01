@@ -1,0 +1,8 @@
+{
+  "name": "altera-ai",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "check": "tsc --noEmit" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" },
+  "devDependencies": { "typescript": "^7.1.2", "wrangler": "^4.177.0" }
+}

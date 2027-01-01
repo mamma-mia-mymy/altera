@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "altera-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Cloudflare's own text-to-speech, used for the optional online voice. Remove this line if you don't want it.
+  "ai": { "binding": "AI" },
+  // At most 20 requests a minute, so a leaked passphrase can't run up a bill quickly.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "2027", "simple": { "limit": 20, "period": 60 } }],
+  // The only website allowed to call this service. Use your own GitHub Pages address, with no path and no slash at the end.
+  "vars": { "ALLOWED_ORIGIN": "https://YOUR-GITHUB-NAME.github.io" }
+  // Two secrets are added with "npx wrangler secret put NAME": ANTHROPIC_API_KEY and PASSPHRASE
+}
