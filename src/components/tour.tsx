@@ -19,6 +19,8 @@ export const point = (s: Stop) => { set({ id: ++n, stops: [s], one: true }); go(
 interface Box { x: number; y: number; w: number; h: number; r: number }
 const target = (id?: string) => (id ? [...document.querySelectorAll<HTMLElement>(`[data-tip="${id}"]`)].find((e) => e.offsetWidth > 0) : undefined);
 const shape = ({ x, y, w, h, r }: Box) => { const k = Math.max(0, Math.min(r, w / 2, h / 2)); return `M${x + k} ${y}h${w - 2 * k}a${k} ${k} 0 0 1 ${k} ${k}v${h - 2 * k}a${k} ${k} 0 0 1 ${-k} ${k}h${2 * k - w}a${k} ${k} 0 0 1 ${-k} ${-k}v${2 * k - h}a${k} ${k} 0 0 1 ${k} ${-k}z`; };
+/** Only when it changes: a light that isn't moving shouldn't cost a repaint on every frame. */
+const draw = (p: SVGPathElement, d: string) => { if (p.getAttribute('d') !== d) p.setAttribute('d', d); };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** The first picture or card inside, or the thing itself, so the light has the same corners. */
 const corner = (e: HTMLElement) => { for (const x of [e, ...e.querySelectorAll<HTMLElement>('.cover, .card')].slice(0, 2)) { const r = parseFloat(getComputedStyle(x).borderTopLeftRadius); if (r) return r; } return 18; };
@@ -27,7 +29,7 @@ export function Tour({ t }: { t: Trip }) {
   const route = useRoute(); const [stops, setStops] = useState(t.stops); const [i, setI] = useState(t.one ? 0 : -1); const s = i < 0 ? undefined : stops[i]; const last = i === stops.length - 1;
   const root = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null), place = useRef<HTMLDivElement>(null), dark = useRef<SVGPathElement>(null), glow = useRef<SVGPathElement>(null), tail = useRef<HTMLElement>(null), lit = useRef<HTMLButtonElement>(null); const el = useRef<HTMLElement | undefined>(undefined); const moved = useRef(0); const [found, setFound] = useState(true);
   const end = (after?: () => void) => { const e = el.current; if (!t.one) setSettings({ tour: 'done' }); set(null); after?.(); if (t.one && !after) requestAnimationFrame(() => (e?.matches('button, a') ? e : e?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true })); };
-  const move = (k: number) => { if (k >= stops.length) return end(); const to = stops[k].to; moved.current = performance.now(); setI(k); if (to !== route) go(to); };
+  const move = (k: number) => { if (k >= stops.length) return end(); const to = stops[k].to; moved.current = performance.now(); setI(k); go(to); };
   /** Some things are only on Home at certain times, so their stop is left out today. */
   const begin = () => { const has = stops.filter((x) => !x.maybe || target(x.at)); setStops(has); setI(0); };
 
@@ -50,11 +52,11 @@ export function Tour({ t }: { t: Trip }) {
         const p = e.closest('.bar') ? 3 : 6; const top = Math.max(safe + 4, t0 - p), bottom = Math.min(floor - 6, b0 + p), left = Math.max(5, b.left - p), right = Math.min(W - 5, b.right + p); want = { x: left, y: top, w: Math.max(0, right - left), h: Math.max(0, bottom - top), r: corner(e) + p };
       }
       if (want) { hole ??= { x: want.x - 22, y: want.y - 22, w: want.w + 44, h: want.h + 44, r: want.r + 22 }; for (const a of ['x', 'y', 'w', 'h', 'r'] as const) hole[a] = Math.abs(want[a] - hole[a]) < 0.4 ? want[a] : hole[a] + (want[a] - hole[a]) * k; }
-      const tab = !t.one && s ? tabs?.querySelector('.tabrow [aria-current]')?.getBoundingClientRect() : undefined; const around = `M0 0H${W}V${H}H0z`; const spot = hole ? shape(hole) : ''; dark.current!.setAttribute('d', around + spot + (tab && want ? shape({ x: tab.x, y: tab.y, w: tab.width, h: tab.height, r: 99 }) : '')); glow.current!.setAttribute('d', spot);
+      const tab = !t.one && s ? tabs?.querySelector('.tabrow [aria-current]')?.getBoundingClientRect() : undefined; const around = `M0 0H${W}V${H}H0z`; const spot = hole ? shape(hole) : ''; draw(dark.current!, around + spot + (tab && want ? shape({ x: tab.x, y: tab.y, w: tab.width, h: tab.height, r: 99 }) : '')); draw(glow.current!, spot);
       if (lit.current) Object.assign(lit.current.style, want ? { display: 'block', transform: `translate(${want.x}px, ${want.y}px)`, width: `${want.w}px`, height: `${want.h}px` } : { display: 'none' });
       // The card sits under the light if it fits, above it if it doesn't, and in the middle when there's nothing to point at.
       const under = want ? want.y + want.h + 16 : 0; const below = !!want && under + ch <= floor - 4; const above = !!want && !below && want.y - 16 - ch >= safe + 6; const to = !want ? (H - ch) / 2 : below ? under : above ? want.y - 16 - ch : Math.max(safe + 8, floor - ch - 8);
-      if (s?.at && !want && now - since < 2600) { P.style.opacity = '0'; y = null; } else { y = y === null ? to + (calm() ? 0 : below ? 14 : -14) : y + (to - y) * k; P.style.opacity = '1'; P.style.transform = `translateY(${y}px)`; }
+      if (s?.at && !want && now - since < 2600) { P.style.opacity = '0'; y = null; } else { y = y === null ? to + (calm() ? 0 : below ? 14 : -14) : Math.abs(to - y) < 0.4 ? to : y + (to - y) * k; P.style.opacity = '1'; P.style.transform = `translateY(${y}px)`; }
       if (tail.current) { const c = C.getBoundingClientRect(); tail.current.style.display = below || above ? 'block' : 'none'; if (want) { tail.current.style.left = `${Math.min(c.width - 34, Math.max(20, want.x + want.w / 2 - c.left - 9))}px`; tail.current.style.top = below ? '-7px' : 'auto'; tail.current.style.bottom = below ? 'auto' : '-7px'; } }
     };
     raf = requestAnimationFrame(frame); return () => cancelAnimationFrame(raf);

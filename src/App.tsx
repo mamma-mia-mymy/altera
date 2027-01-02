@@ -62,7 +62,7 @@ function Tabs({ route, hidden }: { route: string; hidden: boolean }) {
   return <nav className={cx('tabs', (hidden || up) && 'off')} aria-label="Main" inert={hidden || undefined}>
     {(!online || (job && !job.error)) && <div className="t-foot glass mx-auto flex items-center gap-2 rounded-full px-3.5 py-1.5 font-medium text-ink2" role="status">{job && !job.error ? <button onClick={() => go('/downloads')}>Downloading {Math.round((job.done / job.total) * 100)}%</button> : <><WifiOff size={14} />Offline. Your downloads still play.</>}</div>}
     <MiniPlayer />
-    <div className="tabrow glass">{TABS.map((t) => <button key={t.id} aria-current={on === t.id ? 'page' : undefined} onClick={() => { if (route === '/' + t.id) document.querySelector('.screen')?.scrollTo({ top: 0, behavior: 'smooth' }); else go('/' + t.id); }}><t.icon size={22} strokeWidth={on === t.id ? 2.3 : 1.9} /><span className="t-cap font-medium">{t.name}</span></button>)}</div>
+    <div className="tabrow glass">{TABS.map((t) => <button key={t.id} aria-current={on === t.id ? 'page' : undefined} onClick={() => { if (!go('/' + t.id)) document.querySelector('.screen')?.scrollTo({ top: 0, behavior: 'smooth' }); }}><t.icon size={22} strokeWidth={on === t.id ? 2.3 : 1.9} /><span className="t-cap font-medium">{t.name}</span></button>)}</div>
   </nav>;
 }
 function MiniPlayer() {

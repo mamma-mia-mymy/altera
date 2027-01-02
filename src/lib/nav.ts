@@ -16,9 +16,10 @@ function show(kind: 'push' | 'pop' | 'tab', plain = false) {
 }
 addEventListener('popstate', (e) => { const k = expect ?? 'pop'; expect = null; if (k === 'pop') depth = Math.max(0, depth - 1); show(k, (e as any).hasUAVisualTransition); });
 addEventListener('hashchange', () => { if (read() !== path) show('pop'); });
-export function go(to: string) {
-  if (/^(tel|https):/.test(to)) { location.href = to; return; }
-  if (to === path) return; const tab = TABS.includes(to.slice(1)); if (tab && TABS.includes(path.slice(1))) { history.replaceState(null, '', '#' + to); show('tab'); return; } depth++; history.pushState(null, '', '#' + to); show(tab ? 'tab' : 'push');
+/** False if that's already where you're going. */
+export function go(to: string): boolean {
+  if (/^(tel|https):/.test(to)) { location.href = to; return true; }
+  const at = read(); /* not `path`, which trails it: going straight back must undo a page change that hasn't been drawn yet */ if (to === at) return false; const tab = TABS.includes(to.slice(1)); if (tab && TABS.includes(at.slice(1))) { history.replaceState(null, '', '#' + to); show('tab'); return true; } depth++; history.pushState(null, '', '#' + to); show(tab ? 'tab' : 'push'); return true;
 }
 export function replace(to: string) { history.replaceState(null, '', '#' + to); show('push'); }
 export function back() { if (depth > 0) { expect = 'pop'; history.back(); } else { history.replaceState(null, '', '#/' + lastTab); show('pop'); } }
