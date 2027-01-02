@@ -5,6 +5,8 @@ import sharedRaw from './scenes/_shared.md?raw';
 export type { CategoryId, Mood, Scene, AffLine, AffStyle } from './parse.ts';
 import { AREAS as AREAS_RAW, QUESTIONS as QUESTIONS_RAW, type Question } from './notebook.ts';
 export { clipId } from './parse.ts';
+import { TOUR as TOUR_RAW, type Stop } from './tour.ts';
+export type { Stop } from './tour.ts';
 import { ANYTHING as ANYTHING_RAW, HURDLES as HURDLES_RAW, type Hurdle } from './plans.ts';
 export { ANY, FITS, type Hurdle } from './plans.ts';
 export { FAKE, LIMITS, ORDER, STARTERS, type Area, type Choice, type Question } from './notebook.ts';
@@ -40,11 +42,12 @@ export const sceneOf = (id: string) => SCENES.find((s) => s.id === id);
 export const SHARED = Object.fromEntries(Object.entries(parseShared(sharedRaw)).map(([k, v]) => [k, v.map(curl)]));
 export const AFFIRMATIONS: AffLine[] = parseAffirmations(affRaw).map((a) => ({ ...a, text: curl(a.text) }));
 
-const curlAll = <T,>(x: T): T => (typeof x === 'string' ? curl(x) : Array.isArray(x) ? x.map(curlAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, curlAll(v)])) : x) as T;
+export const curlAll = <T,>(x: T): T => (typeof x === 'string' ? curl(x) : Array.isArray(x) ? x.map(curlAll) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, curlAll(v)])) : x) as T;
 export const AREAS = curlAll(AREAS_RAW);
 export const QUESTIONS: Question[] = curlAll(QUESTIONS_RAW);
 export const HURDLES: Hurdle[] = curlAll(HURDLES_RAW);
 export const ANYTHING = curlAll(ANYTHING_RAW);
+export const TOUR: Stop[] = curlAll(TOUR_RAW);
 export const questionOf = (id: string) => QUESTIONS.find((q) => q.id === id);
 
 export const MOODS: { id: Mood; name: string }[] = [

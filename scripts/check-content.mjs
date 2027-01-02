@@ -2,6 +2,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { parseScenes, parseShared, parseAffirmations } from '../src/content/parse.ts';
 import { ANY, ANYTHING, FITS, HURDLES } from '../src/content/plans.ts';
+import { HELP_GROUPS, TOPICS } from '../src/content/help.ts';
+import { TOUR } from '../src/content/tour.ts';
 import { AREAS, FAKE, LIMITS, ORDER, QUESTIONS, STARTERS } from '../src/content/notebook.ts';
 const dir = 'src/content/scenes/'; const problems = []; const scenes = []; const perCatAll = (c) => scenes.filter((s) => s.cat === c).length; let words = 0;
 for (const f of readdirSync(dir).filter((f) => !f.startsWith('_'))) scenes.push(...parseScenes(f.replace('.md', ''), readFileSync(dir + f, 'utf8')));
@@ -31,6 +33,17 @@ const known = HURDLES.map((h) => h.id); for (const i of [...Object.values(FITS).
 for (const h of HURDLES) { if (h.then.length !== 3) problems.push(`plans ${h.id}: needs three answers`); if (/^if\b/i.test(h.block)) problems.push(`plans ${h.id}: the screen already says "if"`); }
 for (const t of [...HURDLES.flatMap((h) => [h.block, ...h.then]), ...ANYTHING]) { if (/[.!?]$/.test(t)) problems.push(`plans: ends with a full stop: ${t}`); if (/^(then|I'll|I will)\b/i.test(t)) problems.push(`plans: the screen already says "I'll": ${t}`); if (t.length > 60) problems.push(`plans: too long to tap: ${t}`); }
 console.log(`${HURDLES.length} obstacles, ${HURDLES.flatMap((h) => h.then).length} if-then answers`);
+// Help and the tour: every button they name is really in the app, and everything they point at is really on that screen.
+const code = ['src/App.tsx', 'src/content/index.ts', ...['src/screens/', 'src/components/', 'src/lib/', 'src/lib/engine/', 'src/lib/audio/'].flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f) && !/^(Help|help|tour)\.tsx?$/.test(f)).map((f) => d + f))].map((f) => readFileSync(f, 'utf8')).join('\n'); const app = readFileSync('src/App.tsx', 'utf8'); const helpScreen = readFileSync('src/screens/Help.tsx', 'utf8');
+const curly = (t) => t.replace(/(\w)'/g, '$1’').replace(/"([^"]*)"/g, '“$1”'); const spots = new Set([...code.matchAll(/(?:data-)?tip="(\w+)"/g)].map((m) => m[1])); const leads = (to) => to.startsWith('tel:') || app.includes(`case '${to.split('/')[1]}'`) || app.includes(`'${to}'`);
+const topicIds = TOPICS.map((t) => t.id); if (new Set(topicIds).size !== topicIds.length) problems.push('help: two pages share a name');
+for (const t of TOPICS) { const text = [t.short, ...(t.steps ?? []), ...(t.more ?? [])]; const at = `help ${t.id}`;
+  for (const [, icon, label] of text.join('\n').matchAll(/\*\*(?:(\w+):)?(.+?)\*\*/g)) { for (const part of curly(label).split('{posy}')) if (part.trim() && !code.includes(part)) problems.push(`${at}: nothing in the app is called "${label}"`); if (icon && !new RegExp(`\\b${icon}: [A-Z]`).test(helpScreen)) problems.push(`${at}: no icon called ${icon}`); }
+  if (!new RegExp(`\\b${t.icon}: [A-Z]`).test(helpScreen)) problems.push(`${at}: no icon called ${t.icon}`); if (!HELP_GROUPS.some((g) => g.id === t.group)) problems.push(`${at}: no such group`); if (!t.steps && !t.more) problems.push(`${at}: no answer`);
+  for (const a of t.also ?? []) if (!topicIds.includes(a) || a === t.id) problems.push(`${at}: links to ${a}`); if (t.go && !leads(t.go.to)) problems.push(`${at}: ${t.go.to} goes nowhere`); if (t.go?.at && (!spots.has(t.go.at) || !t.go.say)) problems.push(`${at}: can't point at ${t.go.at}`);
+  if (t.short.length > 130) problems.push(`${at}: the short answer is long (${t.short.length})`); for (const x of text) if (x.length > 290) problems.push(`${at}: too long: ${x}`); try { new RegExp(t.ask ?? ''); } catch { problems.push(`${at}: the chat pattern is broken`); } }
+for (const s of TOUR) { if (!spots.has(s.at)) problems.push(`tour: can't point at ${s.at}`); if (!leads(s.to)) problems.push(`tour: ${s.to} goes nowhere`); if (s.text.length > 190) problems.push(`tour: "${s.title}" is too long for a small phone`); }
+console.log(`${TOPICS.length} help pages, ${TOUR.length} stops on the tour`);
 console.log(`${QUESTIONS.length} notebook questions, ${lines} personal lines`);
 const perCat = {}; for (const s of scenes) perCat[s.cat] = (perCat[s.cat] || 0) + 1;
 console.log(`${scenes.length} scenes, ${words} words, ${aff.length} affirmations, ${Object.values(shared).flat().length} shared passages`); console.log(perCat);

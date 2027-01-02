@@ -18,7 +18,7 @@ export const InstallSteps = () => <ol className="t-body grid gap-3 text-left">{(
 export function Onboarding() {
   const st = useSettings(); const [step, setStep] = useState(0); const [name, setName] = useState(st.name); const [areas, setAreas] = useState<string[]>([]); const [anyway, setAnyway] = useState(!isIos() || standalone()); const file = useRef<HTMLInputElement>(null); const box = useRef<HTMLDivElement>(null); const [sample, setSample] = useState('');
   useEffect(() => { box.current?.scrollTo(0, 0); }, [step]);
-  const finish = () => { const week: Record<number, string> = {}; if (areas.length) [1, 2, 3, 4, 5, 6].forEach((d, i) => { week[d] = areas[i % areas.length]; }); setSettings({ name: name.trim(), focusAreas: areas, weekdayFocus: areas.length ? { ...week, 0: 'reset' } : {} }); buildDay(); setSettings({ onboarded: true }); replace('/home'); };
+  const finish = () => { const week: Record<number, string> = {}; if (areas.length) [1, 2, 3, 4, 5, 6].forEach((d, i) => { week[d] = areas[i % areas.length]; }); setSettings({ name: name.trim(), focusAreas: areas, weekdayFocus: areas.length ? { ...week, 0: 'reset' } : {} }); buildDay(); setSettings({ onboarded: true, tour: 'due' }); replace('/home'); };
   const restore = async (f?: File) => { if (!f) return; try { await pickBackup(f); } catch (e: any) { confirmAlert({ title: 'Couldn’t restore', text: e.message, yes: 'OK', no: null }); } };
   const Top = ({ face, title, text }: { face: Face; title: string; text: string }) => <div className="px-7 pt-2 text-center"><div className="flex justify-center"><Posy mood={face} size={112} /></div><h1 className="t-1 mt-4">{title}</h1><p className="t-body mx-auto mt-2 max-w-[330px] text-ink2">{text}</p></div>;
   const next = () => setStep(step + 1);

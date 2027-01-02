@@ -11,7 +11,7 @@ let moving: unknown = null;
 function show(kind: 'push' | 'pop' | 'tab', plain = false) {
   const el = document.querySelector('.screen'); if (el) scrolls.set(path, el.scrollTop); const next = read(); if (next === path) return;
   if (kind !== 'pop') scrolls.delete(next); document.documentElement.dataset.nav = kind;
-  const apply = () => { path = next; remember(); flushSync(() => subs.forEach((f) => f())); const s = document.querySelector('.screen'); if (s) s.scrollTop = scrolls.get(path) ?? 0; };
+  const apply = () => { path = read(); /* not `next`: you may have gone back before the page got to move */ remember(); flushSync(() => subs.forEach((f) => f())); const s = document.querySelector('.screen'); if (s) s.scrollTop = scrolls.get(path) ?? 0; };
   const vt = (document as any).startViewTransition; if (plain || !vt || document.hidden) { apply(); delete document.documentElement.dataset.nav; } else { const t = (moving = vt.call(document, apply)); t.finished.catch(() => {}).then(() => { if (moving === t) delete document.documentElement.dataset.nav; }); t.ready.catch(() => {}); }
 }
 addEventListener('popstate', (e) => { const k = expect ?? 'pop'; expect = null; if (k === 'pop') depth = Math.max(0, depth - 1); show(k, (e as any).hasUAVisualTransition); });
@@ -24,3 +24,5 @@ export function replace(to: string) { history.replaceState(null, '', '#' + to); 
 export function back() { if (depth > 0) { expect = 'pop'; history.back(); } else { history.replaceState(null, '', '#/' + lastTab); show('pop'); } }
 export const useRoute = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => path);
 export const currentTab = () => lastTab;
+/** The screen that's drawn right now, which trails the address while a page is moving. */
+export const here = () => path;
